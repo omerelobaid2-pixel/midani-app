@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>منصة ميداني</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -118,7 +120,9 @@
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.16);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      overflow: hidden;
     }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
     .brand-title { font-weight: 800; font-size: 17px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { font-size: 12px; color: rgba(255, 255, 255, 0.72); font-weight: 500; }
     .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
@@ -134,40 +138,88 @@
     /* Container */
     .container { max-width: 960px; margin: 0 auto; padding: 18px 16px 36px; }
 
-    /* ================= LOGIN VIEW ================= */
+    /* ================= LOGIN VIEW (UPGRADED) ================= */
     .login-wrap {
-      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 40%, var(--bg) 40%, var(--bg) 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #182D4F 0%, var(--navy) 45%, #091324 100%);
     }
     .login-card {
-      background: var(--card); width: 100%; max-width: 390px; border-radius: 20px;
-      padding: 30px 24px 26px; box-shadow: 0 16px 38px rgba(15, 30, 54, 0.14);
-      border: 1px solid rgba(226, 232, 240, 0.8); text-align: center;
+      background: var(--card);
+      width: 100%;
+      max-width: 390px;
+      border-radius: 24px;
+      padding: 34px 24px 28px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
+      text-align: center;
     }
     .login-logo {
-      width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 16px;
-      background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 18px rgba(15, 30, 54, 0.22);
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 16px;
+      border-radius: 20px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(15, 30, 54, 0.25);
+      overflow: hidden;
     }
-    .login-card h1 { color: var(--navy); font-size: 24px; font-weight: 800; margin-bottom: 4px; }
-    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
-    .pin-input {
-      width: 100%; font-size: 26px; letter-spacing: 10px; text-align: center; padding: 13px 14px;
-      border: 2px solid var(--border); border-radius: 13px; outline: none; margin-bottom: 14px;
-      direction: ltr; font-weight: 800; color: var(--navy); background: var(--surface);
-      transition: border-color 0.2s, background 0.2s;
+    .login-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .login-card h1 { color: var(--navy); font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 24px; font-weight: 500; }
+
+    .pin-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      direction: ltr;
+      margin-bottom: 18px;
     }
-    .pin-input:focus { border-color: var(--navy); background: #fff; }
+    .pin-box {
+      width: 56px;
+      height: 60px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      outline: none;
+      transition: all 0.18s;
+    }
+    .pin-box:focus {
+      border-color: var(--navy);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(15, 30, 54, 0.08);
+    }
+    .pin-box.filled {
+      border-color: var(--navy-2);
+      background: #fff;
+    }
+
     .btn-primary {
-      width: 100%; background: var(--navy); color: #fff; border: none; padding: 13px 16px;
-      border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+      width: 100%; background: var(--navy); color: #fff; border: none; padding: 14px 16px;
+      border-radius: 13px; font-size: 16px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.18s;
     }
     .btn-primary:hover { background: var(--navy-2); }
     .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
     .error-msg {
-      color: var(--red); background: var(--red-bg); padding: 9px 12px; border-radius: 10px;
-      font-size: 13px; margin-top: 12px; font-weight: 700; word-break: break-word;
+      color: var(--red); background: var(--red-bg); padding: 10px 12px; border-radius: 11px;
+      font-size: 13px; margin-top: 14px; font-weight: 700; word-break: break-word;
+    }
+    .login-footer {
+      margin-top: 18px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 500;
     }
 
     /* ================= ADMIN VIEW ================= */
@@ -264,12 +316,23 @@
       margin-bottom: 14px; box-shadow: var(--shadow-sm);
     }
     .checkin-hint { text-align: center; font-size: 13px; color: var(--muted); margin-top: 10px; font-weight: 500; }
+    .gps-error-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
     .checkin-btn {
       width: 100%; padding: 20px 16px; border-radius: 14px; border: none;
       background: linear-gradient(135deg, #16A34A, #15803D); color: #fff; font-size: 18px; font-weight: 800;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
       box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
     }
+    .checkin-btn:disabled { opacity: 0.7; cursor: not-allowed; }
     .checked-bar {
       background: var(--green-bg); color: #166534; border: 1px solid #BBF7D0; padding: 13px 16px;
       border-radius: 14px; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between;
@@ -335,9 +398,7 @@
     }
     .btn-gen:hover { background: #E2E8F0; }
 
-    .admin-pin-box {
-      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
-    }
+    .admin-pin-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
     .admin-pin-box h4 { font-size: 14px; color: var(--navy); margin-bottom: 8px; font-weight: 800; }
     .admin-pin-row { display: flex; gap: 8px; }
     .admin-pin-row input {
@@ -373,17 +434,26 @@
   <div id="loginView" class="login-wrap">
     <div class="login-card">
       <div class="login-logo">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <img src="./icon.png" alt="منصة ميداني" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <svg style="display:none;" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
           <circle cx="12" cy="10" r="3"></circle>
         </svg>
       </div>
       <h1>منصة ميداني</h1>
-      <p>أدخل الرمز السري للدخول إلى حسابك</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" class="pin-input" placeholder="••••" autocomplete="off" />
+      <p>أدخل رمز الدخول المكوّن من 4 أرقام</p>
+
+      <div class="pin-boxes" id="pinBoxes">
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-idx="0" autocomplete="off" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-idx="1" autocomplete="off" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-idx="2" autocomplete="off" />
+        <input type="password" inputmode="numeric" maxlength="1" class="pin-box" data-idx="3" autocomplete="off" />
+      </div>
+
       <button id="loginBtn" class="btn-primary" onclick="handleLogin()"><span>دخول</span></button>
       <div id="loginError" class="error-msg hidden"></div>
     </div>
+    <div class="login-footer">نظام متابعة الحضور والإنجاز الميداني</div>
   </div>
 
   <!-- ================= ADMIN VIEW ================= -->
@@ -392,10 +462,7 @@
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
+            <img src="./icon.png" alt="ميداني" onerror="this.style.display='none';" />
           </div>
           <div>
             <div class="brand-title">منصة ميداني</div>
@@ -464,9 +531,7 @@
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
-            </svg>
+            <img src="./icon.png" alt="ميداني" onerror="this.style.display='none';" />
           </div>
           <div>
             <div class="brand-title" id="workerHeaderName">ميداني</div>
@@ -495,6 +560,7 @@
           <span id="checkinBtnText">تسجيل حضور اليوم</span>
         </button>
         <div class="checkin-hint" id="checkinHint">سيتم تسجيل الوقت والموقع تلقائياً</div>
+        <div id="gpsErrorBox" class="gps-error-box hidden"></div>
       </div>
 
       <div id="checkedBar" class="checked-bar hidden">
@@ -554,18 +620,17 @@
         <input id="newWCity" placeholder="المدينة (مثلاً: جدة) *" />
         <input id="newWPhone" placeholder="رقم الجوال (9665...)" inputmode="numeric" />
         <div class="pin-gen-wrap">
-          <input id="newWPin" placeholder="الرمز *" inputmode="numeric" maxlength="6" />
+          <input id="newWPin" placeholder="الرمز (4 أرقام) *" inputmode="numeric" maxlength="4" />
           <button type="button" class="btn-gen" onclick="generateWorkerPin()">توليد</button>
         </div>
       </div>
       <button id="addWorkerBtn" class="btn-primary" style="margin-bottom:16px;" onclick="addWorker()">+ إضافة عامل جديد</button>
       <div id="workersListManage"></div>
 
-      <!-- Admin PIN Change -->
       <div class="admin-pin-box">
-        <h4>تغيير رمز دخول المشرف</h4>
+        <h4>تغيير رمز دخول المشرف (4 أرقام)</h4>
         <div class="admin-pin-row">
-          <input id="newAdminPin" type="text" inputmode="numeric" maxlength="6" placeholder="أدخل الرمز الجديد (4-6 أرقام)" />
+          <input id="newAdminPin" type="text" inputmode="numeric" maxlength="4" placeholder="أدخل الرمز الجديد (4 أرقام)" />
           <button type="button" onclick="updateAdminPin()">حفظ الرمز</button>
         </div>
       </div>
@@ -608,16 +673,53 @@
       .trim();
   }
 
-  ['pinInput', 'newWPin', 'newWPhone', 'newAdminPin'].forEach(id => {
+  // إدارة مربعات الرمز السري (4 مربعات)
+  const pinBoxes = Array.from(document.querySelectorAll('.pin-box'));
+  function getEnteredPin() {
+    return pinBoxes.map(b => normalizeDigits(b.value)).join('');
+  }
+  function clearPinBoxes() {
+    pinBoxes.forEach(b => { b.value = ''; b.classList.remove('filled'); });
+    pinBoxes[0].focus();
+  }
+
+  pinBoxes.forEach((box, idx) => {
+    box.addEventListener('input', (e) => {
+      const val = normalizeDigits(box.value).replace(/\D/g, '');
+      box.value = val.slice(-1);
+      box.classList.toggle('filled', box.value !== '');
+      if (box.value && idx < pinBoxes.length - 1) {
+        pinBoxes[idx + 1].focus();
+      } else if (getEnteredPin().length === 4) {
+        handleLogin();
+      }
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && idx > 0) {
+        pinBoxes[idx - 1].focus();
+        pinBoxes[idx - 1].value = '';
+        pinBoxes[idx - 1].classList.remove('filled');
+      } else if (e.key === 'Enter') {
+        handleLogin();
+      }
+    });
+    box.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasted = normalizeDigits((e.clipboardData || window.clipboardData).getData('text')).replace(/\D/g, '').slice(0, 4);
+      pasted.split('').forEach((ch, i) => {
+        if (pinBoxes[i]) { pinBoxes[i].value = ch; pinBoxes[i].classList.add('filled'); }
+      });
+      if (pasted.length === 4) handleLogin();
+    });
+  });
+
+  ['newWPin', 'newWPhone', 'newAdminPin'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.addEventListener('input', () => {
       const normalized = normalizeDigits(el.value);
       if (el.value !== normalized) el.value = normalized;
     });
-  });
-  document.getElementById('pinInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleLogin();
   });
 
   let currentUser = null;
@@ -630,10 +732,46 @@
   let toastTimer = null;
 
   const I18N = {
-    ar: { dir: 'rtl', checkin: 'تسجيل حضور اليوم', checkinHint: 'سيتم تسجيل الوقت والموقع تلقائياً', checked: 'تم تسجيل حضورك اليوم', locked: 'يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم', repTitle: 'رفع إنجاز العمل', upload: 'اضغط هنا لالتقاط أو اختيار صورة', note: 'ملاحظة مختصرة عن العمل المنجز (اختياري)...', send: 'إرسال الإنجاز', sending: 'جاري الإرسال...', logout: 'خروج', sent: 'تم إرسال الإنجاز بنجاح', savedOffline: 'تم الحفظ محلياً وسيُرسل تلقائياً عند توفر الإنترنت', myReps: 'الإنجازات المرسلة اليوم:', needContent: 'يرجى إرفاق صورة أو كتابة ملاحظة' },
-    en: { dir: 'ltr', checkin: 'Check-In Now', checkinHint: 'Time and GPS location will be recorded automatically', checked: 'Checked in today', locked: 'Please check in first to upload work report', repTitle: 'Upload Work Report', upload: 'Tap to take or choose a photo', note: 'Short note about completed work (optional)...', send: 'Submit Report', sending: 'Submitting...', logout: 'Logout', sent: 'Report submitted successfully', savedOffline: 'Saved offline. Will sync automatically when online', myReps: 'Submitted reports today:', needContent: 'Please attach a photo or write a note' },
-    ur: { dir: 'rtl', checkin: 'حاضری لگائیں', checkinHint: 'وقت اور لوکیشن خودکار طور پر محفوظ ہو جائیں گے', checked: 'آج کی حاضری لگ گئی', locked: 'رپورٹ بھیجنے کے لیے پہلے حاضری لگائیں', repTitle: 'کام کی رپورٹ بھیجیں', upload: 'تصویر لینے کے لیے یہاں دبائیں', note: 'کام کے بارے میں مختصر نوٹ (اختیاری)...', send: 'رپورٹ بھیجیں', sending: 'بھیجا جا رہا ہے...', logout: 'باہر نکلیں', sent: 'رپورٹ کامیابی سے بھیج دی گئی', savedOffline: 'آف لائن محفوظ ہو گیا، انٹرنیٹ آتے ہی بھیج دیا جائے گا', myReps: 'آج کی بھیجی گئی رپورٹس:', needContent: 'براہ کرم تصویر یا نوٹ شامل کریں' },
-    bn: { dir: 'ltr', checkin: 'হাজিরা দিন', checkinHint: 'সময় এবং অবস্থান স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে', checked: 'আজকের হাজিরা সম্পন্ন', locked: 'রিপোর্ট পাঠাতে প্রথমে হাজিরা দিন', repTitle: 'কাজের রিপোর্ট পাঠান', upload: 'ছবি তুলতে এখানে চাপুন', note: 'কাজের সংক্ষিপ্ত নোট (ঐচ্ছিক)...', send: 'রিপোর্ট পাঠান', sending: 'পাঠানো হচ্ছে...', logout: 'লগআউট', sent: 'রিপোর্ট সফলভাবে পাঠানো হয়েছে', savedOffline: 'অফলাইনে সংরক্ষিত হয়েছে, ইন্টারনেট এলে পাঠানো হবে', myReps: 'আজকের পাঠানো রিপোর্ট:', needContent: 'অনুগ্রহ করে ছবি বা নোট যোগ করুন' }
+    ar: {
+      dir: 'rtl', checkin: 'تسجيل حضور اليوم', locating: 'جاري تحديد الموقع (GPS)...',
+      checkinHint: 'سيتم تسجيل الوقت والموقع تلقائياً', checked: 'تم تسجيل حضورك اليوم',
+      gpsRequired: 'يرجى تفعيل الموقع (GPS) والسماح للمتصفح بالوصول إليه ثم المحاولة مرة أخرى.',
+      locked: 'يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم', repTitle: 'رفع إنجاز العمل',
+      upload: 'اضغط هنا لالتقاط أو اختيار صورة', note: 'ملاحظة مختصرة عن العمل المنجز (اختياري)...',
+      send: 'إرسال الإنجاز', sending: 'جاري الإرسال...', logout: 'خروج',
+      sent: 'تم إرسال الإنجاز بنجاح', savedOffline: 'تم الحفظ محلياً وسيُرسل تلقائياً عند توفر الإنترنت',
+      myReps: 'الإنجازات المرسلة اليوم:', needContent: 'يرجى إرفاق صورة أو كتابة ملاحظة'
+    },
+    en: {
+      dir: 'ltr', checkin: 'Check-In Now', locating: 'Getting GPS location...',
+      checkinHint: 'Time and GPS location will be recorded automatically', checked: 'Checked in today',
+      gpsRequired: 'Please enable GPS and allow location permission, then try again.',
+      locked: 'Please check in first to upload work report', repTitle: 'Upload Work Report',
+      upload: 'Tap to take or choose a photo', note: 'Short note about completed work (optional)...',
+      send: 'Submit Report', sending: 'Submitting...', logout: 'Logout',
+      sent: 'Report submitted successfully', savedOffline: 'Saved offline. Will sync automatically when online',
+      myReps: 'Submitted reports today:', needContent: 'Please attach a photo or write a note'
+    },
+    ur: {
+      dir: 'rtl', checkin: 'حاضری لگائیں', locating: 'لوکیشن (GPS) معلوم کی جا رہی ہے...',
+      checkinHint: 'وقت اور لوکیشن خودکار طور پر محفوظ ہو جائیں گے', checked: 'آج کی حاضری لگ گئی',
+      gpsRequired: 'براہ کرم موبائل کی لوکیشن (GPS) آن کریں اور اجازت دے کر دوبارہ کوشش کریں۔',
+      locked: 'رپورٹ بھیجنے کے لیے پہلے حاضری لگائیں', repTitle: 'کام کی رپورٹ بھیجیں',
+      upload: 'تصویر لینے کے لیے یہاں دبائیں', note: 'کام کے بارے میں مختصر نوٹ (اختیاری)...',
+      send: 'رپورٹ بھیجیں', sending: 'بھیجا جا رہا ہے...', logout: 'باہر نکلیں',
+      sent: 'رپورٹ کامیابی سے بھیج دی گئی', savedOffline: 'آف لائن محفوظ ہو گیا، انٹرنیٹ آتے ہی بھیج دیا جائے گا',
+      myReps: 'آج کی بھیجی گئی رپورٹس:', needContent: 'براہ کرم تصویر یا نوٹ شامل کریں'
+    },
+    bn: {
+      dir: 'ltr', checkin: 'হাজিরা দিন', locating: 'লোকেশন (GPS) খোঁজা হচ্ছে...',
+      checkinHint: 'সময় এবং অবস্থান স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে', checked: 'আজকের হাজিরা সম্পন্ন',
+      gpsRequired: 'অনুগ্রহ করে লোকেশন (GPS) চালু করুন এবং অনুমতি দিয়ে আবার চেষ্টা করুন।',
+      locked: 'রিপোর্ট পাঠাতে প্রথমে হাজিরা দিন', repTitle: 'কাজের রিপোর্ট পাঠান',
+      upload: 'ছবি তুলতে এখানে চাপুন', note: 'কাজের সংক্ষিপ্ত নোট (ঐচ্ছিক)...',
+      send: 'রিপোর্ট পাঠান', sending: 'পাঠানো হচ্ছে...', logout: 'লগআউট',
+      sent: 'রিপোর্ট সফলভাবে পাঠানো হয়েছে', savedOffline: 'অফলাইনে সংরক্ষিত হয়েছে, ইন্টারনেট এলে পাঠানো হবে',
+      myReps: 'আজকের পাঠানো রিপোর্ট:', needContent: 'অনুগ্রহ করে ছবি বা নোট যোগ করুন'
+    }
   };
 
   function showToast(msg) {
@@ -740,10 +878,14 @@
   // 3. الدخول والخروج
   // ==========================================
   async function handleLogin() {
-    const pin = normalizeDigits(document.getElementById('pinInput').value);
+    const pin = getEnteredPin();
     const errEl = document.getElementById('loginError');
     errEl.classList.add('hidden');
-    if (!pin) return;
+    if (pin.length < 4) {
+      errEl.textContent = 'يرجى إدخال 4 أرقام كاملة.';
+      errEl.classList.remove('hidden');
+      return;
+    }
 
     if (pin === getAdminPin()) {
       currentUser = { role: 'admin' };
@@ -764,6 +906,7 @@
       } else if (!data) {
         errEl.textContent = 'الرمز غير صحيح، تأكد من المشرف.';
         errEl.classList.remove('hidden');
+        clearPinBoxes();
       } else {
         currentUser = { role: 'worker', worker: data };
         localStorage.setItem('midani_session', JSON.stringify(currentUser));
@@ -784,9 +927,9 @@
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('workerView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
-    document.getElementById('pinInput').value = '';
     document.getElementById('loginError').classList.add('hidden');
     document.documentElement.dir = 'rtl';
+    clearPinBoxes();
   }
 
   // ==========================================
@@ -934,8 +1077,8 @@
 
   function updateAdminPin() {
     const newPin = normalizeDigits(document.getElementById('newAdminPin').value);
-    if (newPin.length < 4) {
-      showToast('يجب أن يكون رمز المشرف 4 أرقام على الأقل');
+    if (newPin.length !== 4) {
+      showToast('يجب أن يكون رمز المشرف 4 أرقام بالضبط');
       return;
     }
     localStorage.setItem('midani_admin_pin', newPin);
@@ -966,8 +1109,8 @@
     const phone = normalizeDigits(document.getElementById('newWPhone').value);
     const pin = normalizeDigits(document.getElementById('newWPin').value);
 
-    if (!name || !city || !pin) {
-      showToast('يرجى إدخال الاسم والمدينة ورمز الدخول');
+    if (!name || !city || pin.length !== 4) {
+      showToast('يرجى إدخال الاسم والمدينة ورمز من 4 أرقام');
       return;
     }
 
@@ -1012,7 +1155,7 @@
   function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
   // ==========================================
-  // 5. واجهة العامل
+  // 5. واجهة العامل + إصلاح الـ GPS الإلزامي
   // ==========================================
   async function showWorker() {
     document.getElementById('loginView').classList.add('hidden');
@@ -1020,6 +1163,7 @@
     document.getElementById('workerView').classList.remove('hidden');
     document.getElementById('workerHeaderName').textContent = currentUser.worker.name;
     document.getElementById('workerHeaderCity').textContent = currentUser.worker.city || '';
+    document.getElementById('gpsErrorBox').classList.add('hidden');
     setLang(currentLang);
     await refreshWorkerTodayState();
   }
@@ -1082,21 +1226,42 @@
     }
   }
 
-  function getGPS() {
+  // دالة GPS مطوّرة: تحاول بدقة عالية (12 ثانية)، وإن تأخرت تستخدم دقة الشبكة الاحتياطية (8 ثوانٍ)
+  function getReliableGPS() {
     return new Promise((resolve) => {
-      if (!navigator.geolocation) return resolve({ lat: null, lng: null });
+      if (!navigator.geolocation) return resolve(null);
       navigator.geolocation.getCurrentPosition(
         pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        () => resolve({ lat: null, lng: null }),
-        { enableHighAccuracy: true, timeout: 7000 }
+        () => {
+          navigator.geolocation.getCurrentPosition(
+            pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+            () => resolve(null),
+            { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+          );
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
       );
     });
   }
 
   async function doCheckIn() {
     const btn = document.getElementById('checkinBtn');
+    const btnText = document.getElementById('checkinBtnText');
+    const errBox = document.getElementById('gpsErrorBox');
+    errBox.classList.add('hidden');
+
     btn.disabled = true;
-    const gps = await getGPS();
+    btnText.textContent = I18N[currentLang].locating;
+
+    const gps = await getReliableGPS();
+    if (!gps) {
+      btn.disabled = false;
+      btnText.textContent = I18N[currentLang].checkin;
+      errBox.textContent = I18N[currentLang].gpsRequired;
+      errBox.classList.remove('hidden');
+      return;
+    }
+
     const nowIso = new Date().toISOString();
     const payload = {
       type: 'checkin', worker_id: currentUser.worker.id, work_date: todayStr(),
@@ -1117,6 +1282,7 @@
     }
 
     btn.disabled = false;
+    btnText.textContent = I18N[currentLang].checkin;
     await refreshWorkerTodayState();
   }
 
