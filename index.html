@@ -4,188 +4,798 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F1E36" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>منصة ميداني</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --navy: #0F1E36;
-      --navy-light: #1B3154;
+      --navy-2: #182D4F;
       --bg: #F4F6F9;
       --card: #FFFFFF;
+      --surface: #F8FAFC;
       --text: #1E293B;
       --muted: #64748B;
       --border: #E2E8F0;
-      --green: #16A34A;
+      --green: #15803D;
+      --green-solid: #16A34A;
       --green-bg: #DCFCE7;
-      --red: #DC2626;
+      --red: #B91C1C;
       --red-bg: #FEE2E2;
-      --amber: #D97706;
+      --amber: #B45309;
       --amber-bg: #FEF3C7;
-      --blue: #2563EB;
+      --blue: #1D4ED8;
+      --shadow-sm: 0 1px 3px rgba(15, 30, 54, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 30, 54, 0.08);
+      --radius: 14px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
     .hidden { display: none !important; }
+
+    /* Icons */
+    .ico {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ico-sm { width: 15px; height: 15px; }
+    .ico-lg { width: 22px; height: 22px; }
+
+    /* Sync / Offline Banner */
+    .sync-banner {
+      background: var(--amber-bg);
+      color: #92400E;
+      padding: 9px 16px;
+      font-size: 13px;
+      text-align: center;
+      font-weight: 700;
+      border-bottom: 1px solid #FDE68A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 30, 54, 0.25);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
     /* Header */
     .topbar {
-      background: var(--navy); color: #fff; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(15, 30, 54, 0.16);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.14);
-      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 500;
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
     .btn-top {
-      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
-      padding: 7px 11px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600;
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s;
     }
-    .btn-top:hover { background: rgba(255,255,255,0.22); }
-
-    /* Offline Banner */
-    .sync-banner {
-      background: var(--amber-bg); color: #92400E; padding: 10px 16px; font-size: 13px;
-      text-align: center; font-weight: 600; border-bottom: 1px solid #FDE68A;
-    }
+    .btn-top:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-top-icon { padding: 7px 9px; }
 
     /* Container */
-    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+    }
 
-    /* Login */
+    /* ================= LOGIN VIEW ================= */
     .login-wrap {
-      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 38%, var(--bg) 38%, var(--bg) 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 40%, var(--bg) 40%, var(--bg) 100%);
     }
     .login-card {
-      background: var(--card); width: 100%; max-width: 380px; border-radius: 18px;
-      padding: 28px 22px; box-shadow: 0 12px 30px rgba(15,30,54,0.12); text-align: center;
+      background: var(--card);
+      width: 100%;
+      max-width: 390px;
+      border-radius: 20px;
+      padding: 30px 24px 26px;
+      box-shadow: 0 16px 38px rgba(15, 30, 54, 0.14);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      text-align: center;
     }
-    .login-card h1 { color: var(--navy); font-size: 24px; margin-bottom: 6px; }
-    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+    .login-logo {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(15, 30, 54, 0.22);
+    }
+    .login-card h1 {
+      color: var(--navy);
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .login-card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
     .pin-input {
-      width: 100%; font-size: 26px; letter-spacing: 10px; text-align: center; padding: 14px;
-      border: 2px solid var(--border); border-radius: 12px; outline: none; margin-bottom: 14px;
-      direction: ltr; font-weight: 700;
+      width: 100%;
+      font-size: 26px;
+      letter-spacing: 10px;
+      text-align: center;
+      padding: 13px 14px;
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      outline: none;
+      margin-bottom: 14px;
+      direction: ltr;
+      font-weight: 800;
+      color: var(--navy);
+      background: var(--surface);
+      transition: border-color 0.2s, background 0.2s;
     }
-    .pin-input:focus { border-color: var(--navy); }
+    .pin-input:focus {
+      border-color: var(--navy);
+      background: #fff;
+    }
     .btn-primary {
-      width: 100%; background: var(--navy); color: #fff; border: none; padding: 14px;
-      border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+      width: 100%;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s, transform 0.1s;
     }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .error-msg { color: var(--red); font-size: 13px; margin-top: 10px; font-weight: 600; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    /* Admin Controls */
+    .error-msg {
+      color: var(--red);
+      background: var(--red-bg);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 12px;
+      font-weight: 700;
+    }
+
+    /* ================= ADMIN VIEW ================= */
     .segmented {
-      display: grid; grid-template-columns: repeat(3, 1fr); background: #E2E8F0;
-      padding: 4px; border-radius: 12px; margin-bottom: 12px; gap: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 13px;
+      margin-bottom: 12px;
+      gap: 4px;
     }
     .seg-btn {
-      border: none; background: transparent; padding: 9px 6px; border-radius: 9px;
-      font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s;
     }
-    .seg-btn.active { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    .seg-count { font-size: 12px; padding: 2px 7px; border-radius: 20px; background: #F1F5F9; }
-    .seg-btn.active .seg-count { background: var(--navy); color: #fff; }
+    .seg-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(15, 30, 54, 0.08);
+    }
+    .seg-count {
+      font-size: 12px;
+      min-width: 22px;
+      padding: 1px 7px;
+      border-radius: 20px;
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text);
+      font-weight: 800;
+    }
+    .seg-btn.active .seg-count {
+      background: var(--navy);
+      color: #fff;
+    }
+    .seg-btn.active[data-f="present"] .seg-count { background: var(--green-solid); }
+    .seg-btn.active[data-f="absent"] .seg-count { background: var(--red); }
 
-    .filters-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .filters-row input, .filters-row select {
-      flex: 1; min-width: 140px; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 10px; background: #fff; font-size: 14px; outline: none;
+    .filters-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1.5;
+      min-width: 170px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 36px 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+      color: var(--text);
+    }
+    .search-box input:focus, .city-select:focus { border-color: var(--navy); }
+    .search-icon {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .city-select {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .btn-reset {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reset:hover { color: var(--navy); border-color: var(--navy); }
+
+    /* Worker Cards Grid (2 Columns Responsive) */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+      .btn-top span.hide-sm { display: none; }
     }
 
-    /* Worker Cards Grid (Admin) */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
     .w-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 15px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s;
     }
-    .w-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .w-name { font-weight: 700; font-size: 16px; color: var(--navy); }
-    .w-city { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .w-card:hover { box-shadow: var(--shadow-md); }
+
+    /* Zone 1: Header */
+    .w-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .w-name {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+    .w-city {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
     .badge-green { background: var(--green-bg); color: var(--green); }
     .badge-red { background: var(--red-bg); color: var(--red); }
     .badge-amber { background: var(--amber-bg); color: var(--amber); }
 
+    /* Zone 2: Quiet Info Box */
     .w-info {
-      background: #F8FAFC; border: 1px solid #EEF2F6; border-radius: 10px; padding: 10px 12px;
-      font-size: 13px; display: flex; flex-direction: column; gap: 6px;
+      background: var(--surface);
+      border: 1px solid #EEF2F6;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .w-info-row { display: flex; justify-content: space-between; align-items: center; }
-    .w-info a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .w-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .w-info-label {
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    .w-info-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .map-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .map-link:hover { text-decoration: underline; }
 
-    .w-foot { display: flex; gap: 8px; }
+    /* Zone 3: Actions */
+    .w-foot {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
     .btn-sm {
-      flex: 1; padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 700;
-      cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text);
-      text-align: center; text-decoration: none;
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
     }
-    .btn-wa { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
-    .btn-rep { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-wa {
+      background: #ECFDF5;
+      color: #047857;
+      border-color: #A7F3D0;
+    }
+    .btn-wa:hover { background: #D1FAE5; }
+    .btn-rep {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .btn-rep:hover { background: var(--navy-2); }
 
-    /* Worker View */
-    .lang-bar { display: flex; gap: 6px; margin-bottom: 16px; justify-content: center; flex-wrap: wrap; }
-    .lang-btn {
-      padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
-      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      font-size: 15px;
+      font-weight: 600;
     }
-    .lang-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* ================= WORKER VIEW ================= */
+    .worker-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 16px 36px;
+    }
+    .lang-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .lang-btn {
+      padding: 6px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .lang-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
 
     .worker-box {
-      background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--border);
-      margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .checkin-hint {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      font-weight: 500;
     }
     .checkin-btn {
-      width: 100%; padding: 22px; border-radius: 14px; border: none;
-      background: var(--green); color: #fff; font-size: 18px; font-weight: 800;
-      cursor: pointer; box-shadow: 0 6px 16px rgba(22,163,74,0.25);
+      width: 100%;
+      padding: 20px 16px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #16A34A, #15803D);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28);
+      transition: transform 0.12s;
     }
-    .checked-bar {
-      background: var(--green-bg); color: #166534; padding: 12px 14px; border-radius: 12px;
-      font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px;
-    }
-    .upload-area {
-      border: 2px dashed #CBD5E1; border-radius: 12px; padding: 20px; text-align: center;
-      cursor: pointer; margin-bottom: 12px; background: #F8FAFC;
-    }
-    .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
-    textarea {
-      width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 14px; resize: vertical; min-height: 75px; margin-bottom: 12px; outline: none;
-    }
-    .locked-box { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 14px; }
+    .checkin-btn:active { transform: scale(0.98); }
+    .checkin-btn:disabled { opacity: 0.7; cursor: not-allowed; }
 
-    /* Modals */
+    .checked-bar {
+      background: var(--green-bg);
+      color: #166534;
+      border: 1px solid #BBF7D0;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .checked-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .locked-box {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lock-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .upload-area {
+      border: 2px dashed #CBD5E1;
+      border-radius: 14px;
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+      background: var(--surface);
+      transition: border-color 0.2s;
+    }
+    .upload-area:hover { border-color: var(--navy); }
+    .preview-img {
+      width: 100%;
+      max-height: 230px;
+      object-fit: cover;
+      border-radius: 11px;
+      margin-bottom: 8px;
+    }
+    .compress-badge {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-top: 4px;
+    }
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 78px;
+      margin-bottom: 12px;
+      outline: none;
+      background: var(--surface);
+    }
+    textarea:focus { border-color: var(--navy); background: #fff; }
+
+    .my-reports-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .my-report-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    /* ================= MODALS ================= */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,30,54,0.55); z-index: 100;
-      display: flex; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 30, 54, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .modal {
-      background: #fff; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
-      border-radius: 16px; padding: 20px;
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 30, 54, 0.25);
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .modal-head h3 { color: var(--navy); font-size: 17px; }
-    .close-x { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
-    .form-group { margin-bottom: 10px; }
-    .form-group input {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px;
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
+    .modal-head h3 { color: var(--navy); font-size: 17px; font-weight: 800; }
+    .close-x {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .form-grid input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-grid input:focus { border-color: var(--navy); }
     .worker-list-item {
-      display: flex; justify-content: space-between; align-items: center; padding: 10px;
-      border-bottom: 1px solid var(--border); font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      gap: 8px;
     }
-    .del-btn { background: var(--red-bg); color: var(--red); border: none; padding: 5px 10px; border-radius: 7px; cursor: pointer; font-weight: 700; }
-    .report-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .report-item img { width: 100%; border-radius: 8px; margin-top: 8px; }
+    .pin-pill {
+      display: inline-block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-weight: 800;
+      color: var(--navy);
+      direction: ltr;
+      margin-inline-start: 4px;
+    }
+    .del-btn {
+      background: var(--red-bg);
+      color: var(--red);
+      border: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .report-item {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .report-item img {
+      width: 100%;
+      border-radius: 10px;
+      margin-top: 9px;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -193,101 +803,227 @@
   <!-- Sync / Offline Banner -->
   <div id="syncBanner" class="sync-banner hidden"></div>
 
-  <!-- LOGIN VIEW -->
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= LOGIN VIEW ================= -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
+      <div class="login-logo">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+      </div>
       <h1>منصة ميداني</h1>
       <p>أدخل الرمز السري للدخول إلى حسابك</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" class="pin-input" placeholder="••••" />
-      <button id="loginBtn" class="btn-primary" onclick="handleLogin()">دخول</button>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" class="pin-input" placeholder="••••" autocomplete="off" />
+      <button id="loginBtn" class="btn-primary" onclick="handleLogin()">
+        <span>دخول</span>
+      </button>
       <div id="loginError" class="error-msg hidden"></div>
     </div>
   </div>
 
-  <!-- ADMIN VIEW -->
+  <!-- ================= ADMIN VIEW ================= -->
   <div id="adminView" class="hidden">
     <div class="topbar">
-      <div class="brand"><div class="brand-icon">م</div><span>منصة ميداني</span></div>
-      <div class="top-actions">
-        <button class="btn-top" onclick="copyDailySummary()">نسخ الملخص</button>
-        <button class="btn-top" onclick="openManageModal()">العمال</button>
-        <button class="btn-top" onclick="logout()">خروج</button>
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">منصة ميداني</div>
+            <div class="brand-sub" id="adminDateLabel">لوحة المتابعة اليومية</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-top btn-top-icon" onclick="loadAdminData(true)" title="تحديث">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <button class="btn-top" onclick="copyDailySummary()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="hide-sm">ملخص اليوم</span>
+          </button>
+          <button class="btn-top" onclick="openManageModal()">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+            </svg>
+            <span>العمال</span>
+          </button>
+          <button class="btn-top btn-top-icon" onclick="logout()" title="خروج">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
+
     <div class="container">
+      <!-- Segmented Pill Bar -->
       <div class="segmented">
-        <button class="seg-btn active" id="tab-all" onclick="setAdminFilter('all')">الكل <span class="seg-count" id="cnt-all">0</span></button>
-        <button class="seg-btn" id="tab-present" onclick="setAdminFilter('present')">حاضر <span class="seg-count" id="cnt-present">0</span></button>
-        <button class="seg-btn" id="tab-absent" onclick="setAdminFilter('absent')">غائب <span class="seg-count" id="cnt-absent">0</span></button>
+        <button class="seg-btn active" id="tab-all" data-f="all" onclick="setAdminFilter('all')">
+          الكل <span class="seg-count" id="cnt-all">0</span>
+        </button>
+        <button class="seg-btn" id="tab-present" data-f="present" onclick="setAdminFilter('present')">
+          حاضر <span class="seg-count" id="cnt-present">0</span>
+        </button>
+        <button class="seg-btn" id="tab-absent" data-f="absent" onclick="setAdminFilter('absent')">
+          غائب <span class="seg-count" id="cnt-absent">0</span>
+        </button>
       </div>
+
+      <!-- Slim Filters -->
       <div class="filters-row">
-        <input id="searchInput" type="text" placeholder="ابحث باسم العامل..." oninput="renderAdminCards()" />
-        <select id="cityFilter" onchange="renderAdminCards()"><option value="">جميع المدن</option></select>
+        <div class="search-box">
+          <svg class="ico ico-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" placeholder="ابحث باسم العامل..." oninput="renderAdminCards()" />
+        </div>
+        <select id="cityFilter" class="city-select" onchange="renderAdminCards()">
+          <option value="">جميع المدن</option>
+        </select>
+        <button id="resetFilterBtn" class="btn-reset hidden" onclick="resetAdminFilters()">إعادة ضبط</button>
       </div>
+
+      <!-- Worker Cards -->
       <div id="adminGrid" class="grid"></div>
     </div>
   </div>
 
-  <!-- WORKER VIEW -->
+  <!-- ================= WORKER VIEW ================= -->
   <div id="workerView" class="hidden">
     <div class="topbar">
-      <div class="brand"><div class="brand-icon">م</div><span id="workerHeaderName">ميداني</span></div>
-      <div class="top-actions">
-        <button class="btn-top" onclick="logout()" id="wLogoutBtn">خروج</button>
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" id="workerHeaderName">ميداني</div>
+            <div class="brand-sub" id="workerHeaderCity"></div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-top" onclick="logout()" id="wLogoutBtn">خروج</button>
+        </div>
       </div>
     </div>
-    <div class="container" style="max-width:520px;">
+
+    <div class="worker-container">
+      <!-- Language Switcher -->
       <div class="lang-bar">
-        <button class="lang-btn active" onclick="setLang('ar')">العربية</button>
-        <button class="lang-btn" onclick="setLang('en')">English</button>
-        <button class="lang-btn" onclick="setLang('ur')">اردو</button>
-        <button class="lang-btn" onclick="setLang('bn')">বাংলা</button>
+        <button class="lang-btn active" data-lang="ar" onclick="setLang('ar')">العربية</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+        <button class="lang-btn" data-lang="ur" onclick="setLang('ur')">اردو</button>
+        <button class="lang-btn" data-lang="bn" onclick="setLang('bn')">বাংলা</button>
       </div>
 
-      <!-- Check-in Section -->
+      <!-- Stage 1: Check-In -->
       <div id="checkinCard" class="worker-box">
-        <button id="checkinBtn" class="checkin-btn" onclick="doCheckIn()">تسجيل حضور اليوم</button>
-      </div>
-      <div id="checkedBar" class="checked-bar hidden">
-        <span id="checkedText">تم تسجيل حضورك اليوم</span>
-        <span id="checkedTime"></span>
+        <button id="checkinBtn" class="checkin-btn" onclick="doCheckIn()">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span id="checkinBtnText">تسجيل حضور اليوم</span>
+        </button>
+        <div class="checkin-hint" id="checkinHint">سيتم تسجيل الوقت والموقع تلقائياً</div>
       </div>
 
-      <!-- Report Section -->
+      <!-- Slim Confirmation Bar (After Check-In) -->
+      <div id="checkedBar" class="checked-bar hidden">
+        <div class="checked-bar-left">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span id="checkedText">تم تسجيل حضورك اليوم</span>
+        </div>
+        <span id="checkedTime" style="font-weight:800;"></span>
+      </div>
+
+      <!-- Stage 2: Work Achievement Report -->
       <div class="worker-box">
-        <div id="reportLocked" class="locked-box">يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم</div>
+        <div id="reportLocked" class="locked-box">
+          <div class="lock-circle">
+            <svg class="ico ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <span id="reportLockedText">يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم</span>
+        </div>
+
         <div id="reportForm" class="hidden">
-          <h3 id="repTitle" style="margin-bottom:12px; color:var(--navy);">رفع إنجاز العمل</h3>
+          <h3 id="repTitle" style="margin-bottom:12px; color:var(--navy); font-size:16px; font-weight:800;">رفع إنجاز العمل</h3>
           <div class="upload-area" onclick="document.getElementById('photoInput').click()">
             <img id="photoPreview" class="preview-img hidden" />
-            <div id="uploadLabel">اضغط هنا لالتقاط أو اختيار صورة</div>
+            <div id="uploadPlaceholder">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:6px;">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <div id="uploadLabel" style="font-size:14px; font-weight:700; color:var(--navy);">اضغط هنا لالتقاط أو اختيار صورة</div>
+            </div>
+            <div id="compressInfo" class="compress-badge hidden"></div>
             <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelect(event)" />
           </div>
-          <textarea id="noteInput" placeholder="ملاحظة مختصرة (اختياري)..."></textarea>
-          <button id="sendReportBtn" class="btn-primary" onclick="sendReport()">إرسال الإنجاز</button>
+          <textarea id="noteInput" placeholder="ملاحظة مختصرة عن العمل المنجز (اختياري)..."></textarea>
+          <button id="sendReportBtn" class="btn-primary" onclick="sendReport()">
+            <span id="sendReportText">إرسال الإنجاز</span>
+          </button>
+
+          <div id="myReportsWrap" class="my-reports-wrap hidden">
+            <div id="myReportsTitle" style="font-size:13px; font-weight:700; color:var(--muted);">الإنجازات المرسلة اليوم:</div>
+            <div id="myReportsList"></div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MANAGE WORKERS MODAL -->
-  <div id="manageModal" class="modal-bg hidden">
+  <!-- ================= MANAGE WORKERS MODAL ================= -->
+  <div id="manageModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('manageModal')">
     <div class="modal">
       <div class="modal-head">
         <h3>إدارة العمال والرموز</h3>
         <button class="close-x" onclick="closeModal('manageModal')">&times;</button>
       </div>
-      <div class="form-group"><input id="newWName" placeholder="اسم العامل" /></div>
-      <div class="form-group"><input id="newWCity" placeholder="المدينة (مثلاً: جدة)" /></div>
-      <div class="form-group"><input id="newWPhone" placeholder="رقم الجوال (9665...)" /></div>
-      <div class="form-group"><input id="newWPin" placeholder="رمز الدخول (4 أرقام)" maxlength="6" /></div>
-      <button class="btn-primary" style="margin-bottom:16px;" onclick="addWorker()">+ إضافة عامل</button>
+      <div class="form-grid">
+        <input id="newWName" placeholder="اسم العامل *" />
+        <input id="newWCity" placeholder="المدينة (مثلاً: جدة) *" />
+        <input id="newWPhone" placeholder="رقم الجوال (9665...)" inputmode="numeric" />
+        <input id="newWPin" placeholder="رمز الدخول (4 أرقام) *" inputmode="numeric" maxlength="6" />
+      </div>
+      <button id="addWorkerBtn" class="btn-primary" style="margin-bottom:16px;" onclick="addWorker()">+ إضافة عامل جديد</button>
       <div id="workersListManage"></div>
     </div>
   </div>
 
-  <!-- VIEW REPORTS MODAL -->
-  <div id="reportsModal" class="modal-bg hidden">
+  <!-- ================= VIEW REPORTS MODAL ================= -->
+  <div id="reportsModal" class="modal-bg hidden" onclick="if(event.target===this) closeModal('reportsModal')">
     <div class="modal">
       <div class="modal-head">
         <h3 id="repModalTitle">إنجازات اليوم</h3>
@@ -312,25 +1048,124 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  // تحويل الأرقام العربية والفارسية إلى إنجليزية تلقائياً
+  function normalizeDigits(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+      .trim();
+  }
+
+  // ربط التحويل التلقائي بحقول الإدخال الرقمية + زر Enter للدخول
+  ['pinInput', 'newWPin', 'newWPhone'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      const normalized = normalizeDigits(el.value);
+      if (el.value !== normalized) el.value = normalized;
+    });
+  });
+  document.getElementById('pinInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleLogin();
+  });
+
   // المتغيرات العامة
   let currentUser = null;
   let adminWorkers = [];
   let adminLogs = {};
   let adminFilter = 'all';
-  let currentLang = 'ar';
+  let currentLang = localStorage.getItem('midani_lang') || 'ar';
   let selectedCompressedBlob = null;
   let selectedCompressedBase64 = null;
+  let toastTimer = null;
 
   const I18N = {
-    ar: { dir: 'rtl', checkin: 'تسجيل حضور اليوم', checked: 'تم تسجيل حضورك اليوم', locked: 'يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم', repTitle: 'رفع إنجاز العمل', upload: 'اضغط هنا لالتقاط أو اختيار صورة', note: 'ملاحظة مختصرة (اختياري)...', send: 'إرسال الإنجاز', logout: 'خروج', sent: 'تم إرسال الإنجاز بنجاح!', savedOffline: 'تم الحفظ محلياً وسيتم الإرسال تلقائياً عند توفر الإنترنت.' },
-    en: { dir: 'ltr', checkin: 'Check-In Now', checked: 'Checked in today', locked: 'Please check in first to upload work report', repTitle: 'Upload Work Report', upload: 'Tap to take or choose a photo', note: 'Short note (optional)...', send: 'Submit Report', logout: 'Logout', sent: 'Report submitted successfully!', savedOffline: 'Saved offline. Will sync automatically when online.' },
-    ur: { dir: 'rtl', checkin: 'حاضری لگائیں', checked: 'آج کی حاضری لگ گئی', locked: 'رپورٹ بھیجنے کے لیے پہلے حاضری لگائیں', repTitle: 'کام کی رپورٹ بھیجیں', upload: 'تصویر لینے کے لیے یہاں دبائیں', note: 'مختصر نوٹ (اختیاری)...', send: 'رپورٹ بھیجیں', logout: 'باہر نکلیں', sent: 'رپورٹ کامیابی سے بھیج دی گئی!', savedOffline: 'آف لائن محفوظ ہو گیا، انٹرنیٹ آتے ہی بھیج دیا جائے گا۔' },
-    bn: { dir: 'ltr', checkin: 'হাজিরা দিন', checked: 'আজকের হাজিরা সম্পন্ন', locked: 'রিপোর্ট পাঠাতে প্রথমে হাজিরা দিন', repTitle: 'কাজের রিপোর্ট পাঠান', upload: 'ছবি তুলতে এখানে চাপুন', note: 'সংক্ষিপ্ত নোট (ঐচ্ছিক)...', send: 'রিপোর্ট পাঠান', logout: 'লগআউট', sent: 'রিপোর্ট সফলভাবে পাঠানো হয়েছে!', savedOffline: 'অফলাইনে সংরক্ষিত হয়েছে, ইন্টারনেট এলে স্বয়ংক্রিয়ভাবে পাঠানো হবে।' }
+    ar: {
+      dir: 'rtl',
+      checkin: 'تسجيل حضور اليوم',
+      checkinHint: 'سيتم تسجيل الوقت والموقع تلقائياً',
+      checked: 'تم تسجيل حضورك اليوم',
+      locked: 'يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم',
+      repTitle: 'رفع إنجاز العمل',
+      upload: 'اضغط هنا لالتقاط أو اختيار صورة',
+      note: 'ملاحظة مختصرة عن العمل المنجز (اختياري)...',
+      send: 'إرسال الإنجاز',
+      sending: 'جاري الإرسال...',
+      logout: 'خروج',
+      sent: 'تم إرسال الإنجاز بنجاح',
+      savedOffline: 'تم الحفظ محلياً وسيُرسل تلقائياً عند توفر الإنترنت',
+      myReps: 'الإنجازات المرسلة اليوم:',
+      needContent: 'يرجى إرفاق صورة أو كتابة ملاحظة'
+    },
+    en: {
+      dir: 'ltr',
+      checkin: 'Check-In Now',
+      checkinHint: 'Time and GPS location will be recorded automatically',
+      checked: 'Checked in today',
+      locked: 'Please check in first to upload work report',
+      repTitle: 'Upload Work Report',
+      upload: 'Tap to take or choose a photo',
+      note: 'Short note about completed work (optional)...',
+      send: 'Submit Report',
+      sending: 'Submitting...',
+      logout: 'Logout',
+      sent: 'Report submitted successfully',
+      savedOffline: 'Saved offline. Will sync automatically when online',
+      myReps: 'Submitted reports today:',
+      needContent: 'Please attach a photo or write a note'
+    },
+    ur: {
+      dir: 'rtl',
+      checkin: 'حاضری لگائیں',
+      checkinHint: 'وقت اور لوکیشن خودکار طور پر محفوظ ہو جائیں گے',
+      checked: 'آج کی حاضری لگ گئی',
+      locked: 'رپورٹ بھیجنے کے لیے پہلے حاضری لگائیں',
+      repTitle: 'کام کی رپورٹ بھیجیں',
+      upload: 'تصویر لینے کے لیے یہاں دبائیں',
+      note: 'کام کے بارے میں مختصر نوٹ (اختیاری)...',
+      send: 'رپورٹ بھیجیں',
+      sending: 'بھیجا جا رہا ہے...',
+      logout: 'باہر نکلیں',
+      sent: 'رپورٹ کامیابی سے بھیج دی گئی',
+      savedOffline: 'آف لائن محفوظ ہو گیا، انٹرنیٹ آتے ہی بھیج دیا جائے گا',
+      myReps: 'آج کی بھیجی گئی رپورٹس:',
+      needContent: 'براہ کرم تصویر یا نوٹ شامل کریں'
+    },
+    bn: {
+      dir: 'ltr',
+      checkin: 'হাজিরা দিন',
+      checkinHint: 'সময় এবং অবস্থান স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে',
+      checked: 'আজকের হাজিরা সম্পন্ন',
+      locked: 'রিপোর্ট পাঠাতে প্রথমে হাজিরা দিন',
+      repTitle: 'কাজের রিপোর্ট পাঠান',
+      upload: 'ছবি তুলতে এখানে চাপুন',
+      note: 'কাজের সংক্ষিপ্ত নোট (ঐচ্ছিক)...',
+      send: 'রিপোর্ট পাঠান',
+      sending: 'পাঠানো হচ্ছে...',
+      logout: 'লগআউট',
+      sent: 'রিপোর্ট সফলভাবে পাঠানো হয়েছে',
+      savedOffline: 'অফলাইনে সংরক্ষিত হয়েছে, ইন্টারনেট এলে পাঠানো হবে',
+      myReps: 'আজকের পাঠানো রিপোর্ট:',
+      needContent: 'অনুগ্রহ করে ছবি বা নোট যোগ করুন'
+    }
   };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
 
   function todayStr() {
     const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatArabicDate() {
+    return new Date().toLocaleDateString('ar-SA', { weekday: 'long', day: 'numeric', month: 'long' });
   }
 
   function formatTime(iso) {
@@ -338,17 +1173,29 @@
     return new Date(iso).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
   }
 
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
   // ==========================================
   // 2. نظام المزامنة التلقائية بدون إنترنت
   // ==========================================
-  function getQueue() { return JSON.parse(localStorage.getItem('midani_queue') || '[]'); }
-  function saveQueue(q) { localStorage.setItem('midani_queue', JSON.stringify(q)); updateSyncBanner(); }
+  function getQueue() {
+    try { return JSON.parse(localStorage.getItem('midani_queue') || '[]'); }
+    catch { return []; }
+  }
+  function saveQueue(q) {
+    localStorage.setItem('midani_queue', JSON.stringify(q));
+    updateSyncBanner();
+  }
 
   function updateSyncBanner() {
     const q = getQueue();
     const banner = document.getElementById('syncBanner');
     if (!navigator.onLine) {
-      banner.textContent = q.length ? `وضع عدم الاتصال • لديك ${q.length} عملية محفوظة بانتظار الإنترنت` : 'أنت الآن في وضع عدم الاتصال (البيانات ستُحفظ تلقائياً)';
+      banner.textContent = q.length
+        ? `وضع عدم الاتصال • لديك ${q.length} عملية محفوظة بانتظار عودة الإنترنت`
+        : 'وضع عدم الاتصال • يمكنك التسجيل وسيُحفظ تلقائياً';
       banner.classList.remove('hidden');
     } else if (q.length > 0) {
       banner.textContent = `جاري مزامنة ${q.length} عملية محفوظة...`;
@@ -360,7 +1207,7 @@
 
   async function processQueue() {
     if (!navigator.onLine) { updateSyncBanner(); return; }
-    let q = getQueue();
+    const q = getQueue();
     if (!q.length) { updateSyncBanner(); return; }
     updateSyncBanner();
 
@@ -368,13 +1215,14 @@
     for (const item of q) {
       try {
         if (item.type === 'checkin') {
-          await db.from('attendance_logs').upsert({
+          const { error } = await db.from('attendance_logs').upsert({
             worker_id: item.worker_id,
             work_date: item.work_date,
             check_in_time: item.check_in_time,
             lat: item.lat,
             lng: item.lng
           }, { onConflict: 'worker_id,work_date' });
+          if (error) throw error;
         } else if (item.type === 'report') {
           let photoUrl = '';
           if (item.photoBase64) {
@@ -387,10 +1235,15 @@
               photoUrl = data.publicUrl;
             }
           }
-          const { data: log } = await db.from('attendance_logs').select('id, reports').eq('worker_id', item.worker_id).eq('work_date', item.work_date).single();
+          const { data: log } = await db.from('attendance_logs')
+            .select('id, reports')
+            .eq('worker_id', item.worker_id)
+            .eq('work_date', item.work_date)
+            .maybeSingle();
           if (log) {
             const updated = [...(log.reports || []), { time: item.time, note: item.note, photoUrl }];
-            await db.from('attendance_logs').update({ reports: updated }).eq('id', log.id);
+            const { error: uErr } = await db.from('attendance_logs').update({ reports: updated }).eq('id', log.id);
+            if (uErr) throw uErr;
           }
         }
       } catch (e) {
@@ -398,16 +1251,19 @@
       }
     }
     saveQueue(remaining);
+    if (q.length > remaining.length) {
+      showToast('تمت مزامنة البيانات المحفوظة بنجاح');
+    }
   }
 
-  window.addEventListener('online', () => { processQueue(); });
-  window.addEventListener('offline', () => { updateSyncBanner(); });
+  window.addEventListener('online', () => processQueue());
+  window.addEventListener('offline', () => updateSyncBanner());
 
   // ==========================================
   // 3. الدخول والخروج
   // ==========================================
   async function handleLogin() {
-    const pin = document.getElementById('pinInput').value.trim();
+    const pin = normalizeDigits(document.getElementById('pinInput').value);
     const errEl = document.getElementById('loginError');
     errEl.classList.add('hidden');
     if (!pin) return;
@@ -420,18 +1276,29 @@
     }
 
     const btn = document.getElementById('loginBtn');
-    btn.disabled = true; btn.textContent = 'جاري التحقق...';
-    const { data, error } = await db.from('workers').select('*').eq('pin', pin).maybeSingle();
-    btn.disabled = false; btn.textContent = 'دخول';
+    btn.disabled = true;
+    btn.textContent = 'جاري التحقق...';
 
-    if (error || !data) {
-      errEl.textContent = 'الرمز غير صحيح، تأكد من المشرف.';
+    try {
+      const { data, error } = await db.from('workers').select('*').eq('pin', pin).maybeSingle();
+      if (error) {
+        errEl.textContent = 'تعذر الاتصال بقاعدة البيانات، تحقق من الإنترنت.';
+        errEl.classList.remove('hidden');
+      } else if (!data) {
+        errEl.textContent = 'الرمز غير صحيح، تأكد من المشرف.';
+        errEl.classList.remove('hidden');
+      } else {
+        currentUser = { role: 'worker', worker: data };
+        localStorage.setItem('midani_session', JSON.stringify(currentUser));
+        showWorker();
+      }
+    } catch {
+      errEl.textContent = 'تعذر الاتصال، تأكد من وجود إنترنت عند أول دخول.';
       errEl.classList.remove('hidden');
-      return;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
     }
-    currentUser = { role: 'worker', worker: data };
-    localStorage.setItem('midani_session', JSON.stringify(currentUser));
-    showWorker();
   }
 
   function logout() {
@@ -441,6 +1308,7 @@
     document.getElementById('workerView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
     document.getElementById('pinInput').value = '';
+    document.getElementById('loginError').classList.add('hidden');
     document.documentElement.dir = 'rtl';
   }
 
@@ -452,32 +1320,53 @@
     document.getElementById('workerView').classList.add('hidden');
     document.getElementById('adminView').classList.remove('hidden');
     document.documentElement.dir = 'rtl';
-    await loadAdminData();
+    document.getElementById('adminDateLabel').textContent = formatArabicDate();
+    await loadAdminData(false);
   }
 
-  async function loadAdminData() {
-    const { data: workers } = await db.from('workers').select('*').order('created_at', { ascending: true });
+  async function loadAdminData(manual = false) {
+    const { data: workers, error: wErr } = await db.from('workers').select('*').order('created_at', { ascending: true });
     const { data: logs } = await db.from('attendance_logs').select('*').eq('work_date', todayStr());
+
+    if (wErr) {
+      showToast('تعذر تحميل البيانات، تأكد من الاتصال');
+      return;
+    }
+
     adminWorkers = workers || [];
     adminLogs = {};
-    (logs || []).forEach(l => adminLogs[l.worker_id] = l);
+    (logs || []).forEach(l => { adminLogs[l.worker_id] = l; });
 
-    const cities = [...new Set(adminWorkers.map(w => w.city))];
+    const prevCity = document.getElementById('cityFilter').value;
+    const cities = [...new Set(adminWorkers.map(w => w.city).filter(Boolean))];
     const sel = document.getElementById('cityFilter');
-    sel.innerHTML = '<option value="">جميع المدن</option>' + cities.map(c => `<option value="${c}">${c}</option>`).join('');
+    sel.innerHTML = '<option value="">جميع المدن</option>' + cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if (cities.includes(prevCity)) sel.value = prevCity;
 
     renderAdminCards();
+    if (manual) showToast('تم تحديث البيانات');
   }
 
   function setAdminFilter(f) {
     adminFilter = f;
-    ['all','present','absent'].forEach(k => document.getElementById('tab-'+k).classList.toggle('active', k === f));
+    ['all', 'present', 'absent'].forEach(k => {
+      document.getElementById('tab-' + k).classList.toggle('active', k === f);
+    });
     renderAdminCards();
+  }
+
+  function resetAdminFilters() {
+    adminFilter = 'all';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('cityFilter').value = '';
+    setAdminFilter('all');
   }
 
   function renderAdminCards() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const city = document.getElementById('cityFilter').value;
+    const hasFilter = adminFilter !== 'all' || q !== '' || city !== '';
+    document.getElementById('resetFilterBtn').classList.toggle('hidden', !hasFilter);
 
     const presentCount = adminWorkers.filter(w => adminLogs[w.id]).length;
     document.getElementById('cnt-all').textContent = adminWorkers.length;
@@ -495,7 +1384,7 @@
 
     const grid = document.getElementById('adminGrid');
     if (!filtered.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;">لا توجد نتائج مطابقة</div>';
+      grid.innerHTML = `<div class="empty-state">${adminWorkers.length ? 'لا توجد نتائج مطابقة للبحث' : 'لا يوجد عمال مضافون بعد — اضغط على زر "العمال" بالأعلى لإضافة أول عامل'}</div>`;
       return;
     }
 
@@ -506,26 +1395,52 @@
       const waMsg = isP
         ? `السلام عليكم يا ${w.name}، يعطيك العافية على حضورك اليوم، كيف سير العمل؟`
         : `السلام عليكم يا ${w.name}، لم يتم تسجيل حضورك اليوم في منصة ميداني، يرجى الإفادة.`;
-      const waLink = `https://wa.me/${(w.phone || '').replace(/\D/g,'')}?text=${encodeURIComponent(waMsg)}`;
-      const gpsLink = (log?.lat && log?.lng) ? `<a href="https://maps.google.com/?q=${log.lat},${log.lng}" target="_blank">عرض على الخريطة</a>` : 'غير متوفر';
+      const cleanPhone = normalizeDigits(w.phone || '').replace(/\D/g, '');
+      const waLink = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMsg)}`;
+      const gpsHtml = (log?.lat && log?.lng)
+        ? `<a class="map-link" href="https://maps.google.com/?q=${log.lat},${log.lng}" target="_blank">عرض على الخريطة ↗</a>`
+        : '<span style="color:var(--muted)">غير متوفر</span>';
 
       return `
         <div class="w-card">
           <div class="w-head">
-            <div><div class="w-name">${w.name}</div><div class="w-city">${w.city}</div></div>
-            <span class="badge ${isP ? 'badge-green' : 'badge-red'}">${isP ? 'حاضر' : 'غائب'}</span>
+            <div>
+              <div class="w-name">${escapeHtml(w.name)}</div>
+              <div class="w-city">
+                <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                ${escapeHtml(w.city)}
+              </div>
+            </div>
+            <span class="badge ${isP ? 'badge-green' : 'badge-red'}">
+              <span class="badge-dot"></span>${isP ? 'حاضر' : 'غائب'}
+            </span>
           </div>
+
           <div class="w-info">
-            <div class="w-info-row"><span>وقت الحضور:</span><strong>${isP ? formatTime(log.check_in_time) : '-'}</strong></div>
-            <div class="w-info-row"><span>الموقع (GPS):</span><span>${isP ? gpsLink : '-'}</span></div>
             <div class="w-info-row">
-              <span>الإنجاز اليومي:</span>
-              ${isP ? (reps.length ? `<span class="badge badge-green">تم رفع ${reps.length} إنجاز</span>` : `<span class="badge badge-amber">بانتظار رفع الإنجاز</span>`) : '<span>-</span>'}
+              <span class="w-info-label">وقت الحضور</span>
+              <span class="w-info-val">${isP ? formatTime(log.check_in_time) : '—'}</span>
+            </div>
+            <div class="w-info-row">
+              <span class="w-info-label">الموقع (GPS)</span>
+              <span>${isP ? gpsHtml : '—'}</span>
+            </div>
+            <div class="w-info-row">
+              <span class="w-info-label">الإنجاز اليومي</span>
+              ${isP
+                ? (reps.length
+                    ? `<span class="badge badge-green">تم رفع ${reps.length} إنجاز</span>`
+                    : `<span class="badge badge-amber">بانتظار رفع الإنجاز</span>`)
+                : '<span style="color:var(--muted)">—</span>'}
             </div>
           </div>
+
           <div class="w-foot">
             <a class="btn-sm btn-wa" href="${waLink}" target="_blank">واتساب</a>
-            ${reps.length ? `<button class="btn-sm btn-rep" onclick="openReportsModal('${w.id}')">عرض الإنجاز</button>` : ''}
+            ${reps.length ? `<button class="btn-sm btn-rep" onclick="openReportsModal('${w.id}')">عرض الإنجاز (${reps.length})</button>` : ''}
           </div>
         </div>
       `;
@@ -535,9 +1450,17 @@
   function copyDailySummary() {
     const present = adminWorkers.filter(w => adminLogs[w.id]);
     const absent = adminWorkers.filter(w => !adminLogs[w.id]);
-    const text = `تقرير منصة ميداني (${todayStr()})\nالحاضرون: ${present.length}\nالغائبون: ${absent.length}\n` +
-      (absent.length ? `\nقائمة الغائبين:\n` + absent.map(w => `- ${w.name} (${w.city})`).join('\n') : '\nجميع العمال حاضرون اليوم.');
-    navigator.clipboard.writeText(text).then(() => alert('تم نسخ ملخص اليوم بنجاح!'));
+    const text =
+      `تقرير منصة ميداني — ${formatArabicDate()}\n` +
+      `الحاضرون: ${present.length} من ${adminWorkers.length}\n` +
+      `الغائبون: ${absent.length}\n` +
+      (absent.length
+        ? `\nقائمة الغائبين:\n` + absent.map(w => `• ${w.name} (${w.city})`).join('\n')
+        : `\nجميع العمال حاضرون اليوم.`);
+
+    navigator.clipboard.writeText(text)
+      .then(() => showToast('تم نسخ ملخص اليوم بنجاح'))
+      .catch(() => showToast('تعذر النسخ التلقائي'));
   }
 
   function openManageModal() {
@@ -546,9 +1469,18 @@
   }
 
   function renderManageList() {
-    document.getElementById('workersListManage').innerHTML = adminWorkers.map(w => `
+    const container = document.getElementById('workersListManage');
+    if (!adminWorkers.length) {
+      container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px;font-size:14px;">لا يوجد عمال حالياً</div>';
+      return;
+    }
+    container.innerHTML = adminWorkers.map(w => `
       <div class="worker-list-item">
-        <div><strong>${w.name}</strong> (${w.city}) • الرمز: <code>${w.pin}</code></div>
+        <div>
+          <strong>${escapeHtml(w.name)}</strong>
+          <span style="color:var(--muted);font-size:13px;"> (${escapeHtml(w.city)})</span>
+          <span class="pin-pill">${escapeHtml(w.pin)}</span>
+        </div>
         <button class="del-btn" onclick="deleteWorker('${w.id}')">حذف</button>
       </div>
     `).join('');
@@ -557,38 +1489,57 @@
   async function addWorker() {
     const name = document.getElementById('newWName').value.trim();
     const city = document.getElementById('newWCity').value.trim();
-    const phone = document.getElementById('newWPhone').value.trim();
-    const pin = document.getElementById('newWPin').value.trim();
-    if (!name || !city || !pin) return alert('يرجى إدخال الاسم والمدينة والرمز');
+    const phone = normalizeDigits(document.getElementById('newWPhone').value);
+    const pin = normalizeDigits(document.getElementById('newWPin').value);
+
+    if (!name || !city || !pin) {
+      showToast('يرجى إدخال الاسم والمدينة ورمز الدخول');
+      return;
+    }
+
+    const btn = document.getElementById('addWorkerBtn');
+    btn.disabled = true;
     const { error } = await db.from('workers').insert({ name, city, phone, pin });
-    if (error) return alert('خطأ: ربما الرمز مستخدم لعامل آخر');
-    ['newWName','newWCity','newWPhone','newWPin'].forEach(id => document.getElementById(id).value = '');
-    await loadAdminData();
+    btn.disabled = false;
+
+    if (error) {
+      showToast('خطأ: ربما الرمز مستخدم لعامل آخر');
+      return;
+    }
+
+    ['newWName', 'newWCity', 'newWPhone', 'newWPin'].forEach(id => { document.getElementById(id).value = ''; });
+    await loadAdminData(false);
     renderManageList();
+    showToast('تمت إضافة العامل بنجاح');
   }
 
   async function deleteWorker(id) {
     if (!confirm('هل أنت متأكد من حذف هذا العامل؟')) return;
     await db.from('workers').delete().eq('id', id);
-    await loadAdminData();
+    await loadAdminData(false);
     renderManageList();
+    showToast('تم حذف العامل');
   }
 
   function openReportsModal(workerId) {
     const w = adminWorkers.find(x => x.id === workerId);
     const reps = adminLogs[workerId]?.reports || [];
     document.getElementById('repModalTitle').textContent = `إنجازات ${w.name}`;
-    document.getElementById('repModalBody').innerHTML = reps.map(r => `
+    document.getElementById('repModalBody').innerHTML = reps.map((r, idx) => `
       <div class="report-item">
-        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">الوقت: ${formatTime(r.time)}</div>
-        ${r.note ? `<div style="font-size:14px;">${r.note}</div>` : ''}
-        ${r.photoUrl ? `<img src="${r.photoUrl}" />` : ''}
+        <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px;">
+          إنجاز #${idx + 1} • ${formatTime(r.time)}
+        </div>
+        ${r.note ? `<div style="font-size:14px;color:var(--text);">${escapeHtml(r.note)}</div>` : ''}
+        ${r.photoUrl ? `<a href="${r.photoUrl}" target="_blank"><img src="${r.photoUrl}" loading="lazy" /></a>` : ''}
       </div>
     `).join('');
     document.getElementById('reportsModal').classList.remove('hidden');
   }
 
-  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
 
   // ==========================================
   // 5. واجهة العامل (تعدد اللغات + GPS + ضغط الصور)
@@ -598,34 +1549,49 @@
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('workerView').classList.remove('hidden');
     document.getElementById('workerHeaderName').textContent = currentUser.worker.name;
+    document.getElementById('workerHeaderCity').textContent = currentUser.worker.city || '';
     setLang(currentLang);
     await refreshWorkerTodayState();
   }
 
   function setLang(lang) {
     currentLang = lang;
-    const t = I18N[lang];
+    localStorage.setItem('midani_lang', lang);
+    const t = I18N[lang] || I18N.ar;
     document.documentElement.dir = t.dir;
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(lang==='ar'?'العربية':lang==='en'?'English':lang==='ur'?'اردو':'বাংলা')));
-    document.getElementById('checkinBtn').textContent = t.checkin;
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+    });
+    document.getElementById('checkinBtnText').textContent = t.checkin;
+    document.getElementById('checkinHint').textContent = t.checkinHint;
     document.getElementById('checkedText').textContent = t.checked;
-    document.getElementById('reportLocked').textContent = t.locked;
+    document.getElementById('reportLockedText').textContent = t.locked;
     document.getElementById('repTitle').textContent = t.repTitle;
     document.getElementById('uploadLabel').textContent = t.upload;
     document.getElementById('noteInput').placeholder = t.note;
-    document.getElementById('sendReportBtn').textContent = t.send;
+    document.getElementById('sendReportText').textContent = t.send;
     document.getElementById('wLogoutBtn').textContent = t.logout;
+    document.getElementById('myReportsTitle').textContent = t.myReps;
   }
 
   async function refreshWorkerTodayState() {
     const localKey = `midani_checked_${currentUser.worker.id}_${todayStr()}`;
     let checkInTime = localStorage.getItem(localKey);
+    let todayReports = JSON.parse(localStorage.getItem(`midani_reps_${currentUser.worker.id}_${todayStr()}`) || '[]');
 
     if (navigator.onLine) {
-      const { data } = await db.from('attendance_logs').select('check_in_time').eq('worker_id', currentUser.worker.id).eq('work_date', todayStr()).maybeSingle();
+      const { data } = await db.from('attendance_logs')
+        .select('check_in_time, reports')
+        .eq('worker_id', currentUser.worker.id)
+        .eq('work_date', todayStr())
+        .maybeSingle();
       if (data) {
         checkInTime = data.check_in_time;
         localStorage.setItem(localKey, checkInTime);
+        if (Array.isArray(data.reports) && data.reports.length >= todayReports.length) {
+          todayReports = data.reports;
+          localStorage.setItem(`midani_reps_${currentUser.worker.id}_${todayStr()}`, JSON.stringify(todayReports));
+        }
       }
     }
 
@@ -634,7 +1600,23 @@
     document.getElementById('checkedBar').classList.toggle('hidden', !isChecked);
     document.getElementById('reportLocked').classList.toggle('hidden', isChecked);
     document.getElementById('reportForm').classList.toggle('hidden', !isChecked);
-    if (isChecked) document.getElementById('checkedTime').textContent = formatTime(checkInTime);
+    if (isChecked) {
+      document.getElementById('checkedTime').textContent = formatTime(checkInTime);
+    }
+
+    const wrap = document.getElementById('myReportsWrap');
+    const list = document.getElementById('myReportsList');
+    if (todayReports.length > 0) {
+      wrap.classList.remove('hidden');
+      list.innerHTML = todayReports.map((r, i) => `
+        <div class="my-report-chip">
+          <span>#${i + 1} ${r.note ? escapeHtml(r.note.slice(0, 38)) : 'صورة إنجاز'}</span>
+          <span style="color:var(--green);font-weight:700;">${formatTime(r.time)}</span>
+        </div>
+      `).join('');
+    } else {
+      wrap.classList.add('hidden');
+    }
   }
 
   function getGPS() {
@@ -666,13 +1648,20 @@
 
     if (navigator.onLine) {
       const { error } = await db.from('attendance_logs').upsert({
-        worker_id: payload.worker_id, work_date: payload.work_date,
-        check_in_time: payload.check_in_time, lat: payload.lat, lng: payload.lng
+        worker_id: payload.worker_id,
+        work_date: payload.work_date,
+        check_in_time: payload.check_in_time,
+        lat: payload.lat,
+        lng: payload.lng
       }, { onConflict: 'worker_id,work_date' });
-      if (error) { const q = getQueue(); q.push(payload); saveQueue(q); }
+      if (error) {
+        const q = getQueue(); q.push(payload); saveQueue(q);
+      } else {
+        showToast(I18N[currentLang].checked);
+      }
     } else {
       const q = getQueue(); q.push(payload); saveQueue(q);
-      alert(I18N[currentLang].savedOffline);
+      showToast(I18N[currentLang].savedOffline);
     }
 
     btn.disabled = false;
@@ -689,14 +1678,22 @@
         const canvas = document.createElement('canvas');
         const maxW = 1000;
         const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         selectedCompressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
-        canvas.toBlob(b => { selectedCompressedBlob = b; }, 'image/jpeg', 0.65);
+        canvas.toBlob(b => {
+          selectedCompressedBlob = b;
+          const kb = Math.round(b.size / 1024);
+          const info = document.getElementById('compressInfo');
+          info.textContent = `تم ضغط الصورة تلقائياً (${kb} KB)`;
+          info.classList.remove('hidden');
+        }, 'image/jpeg', 0.65);
+
         const prev = document.getElementById('photoPreview');
         prev.src = selectedCompressedBase64;
         prev.classList.remove('hidden');
+        document.getElementById('uploadPlaceholder').classList.add('hidden');
       };
       img.src = ev.target.result;
     };
@@ -705,11 +1702,21 @@
 
   async function sendReport() {
     const note = document.getElementById('noteInput').value.trim();
-    if (!selectedCompressedBase64 && !note) return;
+    if (!selectedCompressedBase64 && !note) {
+      showToast(I18N[currentLang].needContent);
+      return;
+    }
 
     const btn = document.getElementById('sendReportBtn');
+    const btnText = document.getElementById('sendReportText');
     btn.disabled = true;
+    btnText.textContent = I18N[currentLang].sending;
     const nowIso = new Date().toISOString();
+
+    const repsKey = `midani_reps_${currentUser.worker.id}_${todayStr()}`;
+    const localReps = JSON.parse(localStorage.getItem(repsKey) || '[]');
+    localReps.push({ time: nowIso, note });
+    localStorage.setItem(repsKey, JSON.stringify(localReps));
 
     if (navigator.onLine) {
       let photoUrl = '';
@@ -721,25 +1728,41 @@
           photoUrl = data.publicUrl;
         }
       }
-      const { data: log } = await db.from('attendance_logs').select('id, reports').eq('worker_id', currentUser.worker.id).eq('work_date', todayStr()).single();
+      const { data: log } = await db.from('attendance_logs')
+        .select('id, reports')
+        .eq('worker_id', currentUser.worker.id)
+        .eq('work_date', todayStr())
+        .maybeSingle();
+
       if (log) {
         const updated = [...(log.reports || []), { time: nowIso, note, photoUrl }];
         await db.from('attendance_logs').update({ reports: updated }).eq('id', log.id);
       }
-      alert(I18N[currentLang].sent);
+      showToast(I18N[currentLang].sent);
     } else {
       const q = getQueue();
-      q.push({ type: 'report', worker_id: currentUser.worker.id, work_date: todayStr(), time: nowIso, note, photoBase64: selectedCompressedBase64 });
+      q.push({
+        type: 'report',
+        worker_id: currentUser.worker.id,
+        work_date: todayStr(),
+        time: nowIso,
+        note,
+        photoBase64: selectedCompressedBase64
+      });
       saveQueue(q);
-      alert(I18N[currentLang].savedOffline);
+      showToast(I18N[currentLang].savedOffline);
     }
 
     selectedCompressedBlob = null;
     selectedCompressedBase64 = null;
     document.getElementById('photoPreview').classList.add('hidden');
+    document.getElementById('uploadPlaceholder').classList.remove('hidden');
+    document.getElementById('compressInfo').classList.add('hidden');
     document.getElementById('noteInput').value = '';
     document.getElementById('photoInput').value = '';
     btn.disabled = false;
+    btnText.textContent = I18N[currentLang].send;
+    await refreshWorkerTodayState();
   }
 
   // التشغيل الأولي
@@ -748,9 +1771,13 @@
     processQueue();
     const saved = localStorage.getItem('midani_session');
     if (saved) {
-      currentUser = JSON.parse(saved);
-      if (currentUser.role === 'admin') showAdmin();
-      else showWorker();
+      try {
+        currentUser = JSON.parse(saved);
+        if (currentUser.role === 'admin') showAdmin();
+        else if (currentUser.role === 'worker' && currentUser.worker) showWorker();
+      } catch {
+        localStorage.removeItem('midani_session');
+      }
     }
   })();
 </script>
