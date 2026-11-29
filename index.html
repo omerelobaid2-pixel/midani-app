@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F1E36" />
+  <title>منصة ميداني</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #0F1E36;
+      --navy-light: #1B3154;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --blue: #2563EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      background: var(--navy); color: #fff; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.14);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-top {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      padding: 7px 11px; border-radius: 8px; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .btn-top:hover { background: rgba(255,255,255,0.22); }
+
+    /* Offline Banner */
+    .sync-banner {
+      background: var(--amber-bg); color: #92400E; padding: 10px 16px; font-size: 13px;
+      text-align: center; font-weight: 600; border-bottom: 1px solid #FDE68A;
+    }
+
+    /* Container */
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 38%, var(--bg) 38%, var(--bg) 100%);
+    }
+    .login-card {
+      background: var(--card); width: 100%; max-width: 380px; border-radius: 18px;
+      padding: 28px 22px; box-shadow: 0 12px 30px rgba(15,30,54,0.12); text-align: center;
+    }
+    .login-card h1 { color: var(--navy); font-size: 24px; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+    .pin-input {
+      width: 100%; font-size: 26px; letter-spacing: 10px; text-align: center; padding: 14px;
+      border: 2px solid var(--border); border-radius: 12px; outline: none; margin-bottom: 14px;
+      direction: ltr; font-weight: 700;
+    }
+    .pin-input:focus { border-color: var(--navy); }
+    .btn-primary {
+      width: 100%; background: var(--navy); color: #fff; border: none; padding: 14px;
+      border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .error-msg { color: var(--red); font-size: 13px; margin-top: 10px; font-weight: 600; }
+
+    /* Admin Controls */
+    .segmented {
+      display: grid; grid-template-columns: repeat(3, 1fr); background: #E2E8F0;
+      padding: 4px; border-radius: 12px; margin-bottom: 12px; gap: 4px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 9px 6px; border-radius: 9px;
+      font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .seg-btn.active { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .seg-count { font-size: 12px; padding: 2px 7px; border-radius: 20px; background: #F1F5F9; }
+    .seg-btn.active .seg-count { background: var(--navy); color: #fff; }
+
+    .filters-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filters-row input, .filters-row select {
+      flex: 1; min-width: 140px; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; background: #fff; font-size: 14px; outline: none;
+    }
+
+    /* Worker Cards Grid (Admin) */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+    .w-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .w-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .w-name { font-weight: 700; font-size: 16px; color: var(--navy); }
+    .w-city { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+
+    .w-info {
+      background: #F8FAFC; border: 1px solid #EEF2F6; border-radius: 10px; padding: 10px 12px;
+      font-size: 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .w-info-row { display: flex; justify-content: space-between; align-items: center; }
+    .w-info a { color: var(--blue); text-decoration: none; font-weight: 600; }
+
+    .w-foot { display: flex; gap: 8px; }
+    .btn-sm {
+      flex: 1; padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--border); background: #fff; color: var(--text);
+      text-align: center; text-decoration: none;
+    }
+    .btn-wa { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
+    .btn-rep { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Worker View */
+    .lang-bar { display: flex; gap: 6px; margin-bottom: 16px; justify-content: center; flex-wrap: wrap; }
+    .lang-btn {
+      padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .worker-box {
+      background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--border);
+      margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .checkin-btn {
+      width: 100%; padding: 22px; border-radius: 14px; border: none;
+      background: var(--green); color: #fff; font-size: 18px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 6px 16px rgba(22,163,74,0.25);
+    }
+    .checked-bar {
+      background: var(--green-bg); color: #166534; padding: 12px 14px; border-radius: 12px;
+      font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .upload-area {
+      border: 2px dashed #CBD5E1; border-radius: 12px; padding: 20px; text-align: center;
+      cursor: pointer; margin-bottom: 12px; background: #F8FAFC;
+    }
+    .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+    textarea {
+      width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 14px; resize: vertical; min-height: 75px; margin-bottom: 12px; outline: none;
+    }
+    .locked-box { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 14px; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,30,54,0.55); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: #fff; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      border-radius: 16px; padding: 20px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-head h3 { color: var(--navy); font-size: 17px; }
+    .close-x { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+    .form-group { margin-bottom: 10px; }
+    .form-group input {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px;
+    }
+    .worker-list-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px;
+      border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .del-btn { background: var(--red-bg); color: var(--red); border: none; padding: 5px 10px; border-radius: 7px; cursor: pointer; font-weight: 700; }
+    .report-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .report-item img { width: 100%; border-radius: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Sync / Offline Banner -->
+  <div id="syncBanner" class="sync-banner hidden"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h1>منصة ميداني</h1>
+      <p>أدخل الرمز السري للدخول إلى حسابك</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="6" class="pin-input" placeholder="••••" />
+      <button id="loginBtn" class="btn-primary" onclick="handleLogin()">دخول</button>
+      <div id="loginError" class="error-msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN VIEW -->
+  <div id="adminView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><div class="brand-icon">م</div><span>منصة ميداني</span></div>
+      <div class="top-actions">
+        <button class="btn-top" onclick="copyDailySummary()">نسخ الملخص</button>
+        <button class="btn-top" onclick="openManageModal()">العمال</button>
+        <button class="btn-top" onclick="logout()">خروج</button>
+      </div>
+    </div>
+    <div class="container">
+      <div class="segmented">
+        <button class="seg-btn active" id="tab-all" onclick="setAdminFilter('all')">الكل <span class="seg-count" id="cnt-all">0</span></button>
+        <button class="seg-btn" id="tab-present" onclick="setAdminFilter('present')">حاضر <span class="seg-count" id="cnt-present">0</span></button>
+        <button class="seg-btn" id="tab-absent" onclick="setAdminFilter('absent')">غائب <span class="seg-count" id="cnt-absent">0</span></button>
+      </div>
+      <div class="filters-row">
+        <input id="searchInput" type="text" placeholder="ابحث باسم العامل..." oninput="renderAdminCards()" />
+        <select id="cityFilter" onchange="renderAdminCards()"><option value="">جميع المدن</option></select>
+      </div>
+      <div id="adminGrid" class="grid"></div>
+    </div>
+  </div>
+
+  <!-- WORKER VIEW -->
+  <div id="workerView" class="hidden">
+    <div class="topbar">
+      <div class="brand"><div class="brand-icon">م</div><span id="workerHeaderName">ميداني</span></div>
+      <div class="top-actions">
+        <button class="btn-top" onclick="logout()" id="wLogoutBtn">خروج</button>
+      </div>
+    </div>
+    <div class="container" style="max-width:520px;">
+      <div class="lang-bar">
+        <button class="lang-btn active" onclick="setLang('ar')">العربية</button>
+        <button class="lang-btn" onclick="setLang('en')">English</button>
+        <button class="lang-btn" onclick="setLang('ur')">اردو</button>
+        <button class="lang-btn" onclick="setLang('bn')">বাংলা</button>
+      </div>
+
+      <!-- Check-in Section -->
+      <div id="checkinCard" class="worker-box">
+        <button id="checkinBtn" class="checkin-btn" onclick="doCheckIn()">تسجيل حضور اليوم</button>
+      </div>
+      <div id="checkedBar" class="checked-bar hidden">
+        <span id="checkedText">تم تسجيل حضورك اليوم</span>
+        <span id="checkedTime"></span>
+      </div>
+
+      <!-- Report Section -->
+      <div class="worker-box">
+        <div id="reportLocked" class="locked-box">يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم</div>
+        <div id="reportForm" class="hidden">
+          <h3 id="repTitle" style="margin-bottom:12px; color:var(--navy);">رفع إنجاز العمل</h3>
+          <div class="upload-area" onclick="document.getElementById('photoInput').click()">
+            <img id="photoPreview" class="preview-img hidden" />
+            <div id="uploadLabel">اضغط هنا لالتقاط أو اختيار صورة</div>
+            <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoSelect(event)" />
+          </div>
+          <textarea id="noteInput" placeholder="ملاحظة مختصرة (اختياري)..."></textarea>
+          <button id="sendReportBtn" class="btn-primary" onclick="sendReport()">إرسال الإنجاز</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGE WORKERS MODAL -->
+  <div id="manageModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>إدارة العمال والرموز</h3>
+        <button class="close-x" onclick="closeModal('manageModal')">&times;</button>
+      </div>
+      <div class="form-group"><input id="newWName" placeholder="اسم العامل" /></div>
+      <div class="form-group"><input id="newWCity" placeholder="المدينة (مثلاً: جدة)" /></div>
+      <div class="form-group"><input id="newWPhone" placeholder="رقم الجوال (9665...)" /></div>
+      <div class="form-group"><input id="newWPin" placeholder="رمز الدخول (4 أرقام)" maxlength="6" /></div>
+      <button class="btn-primary" style="margin-bottom:16px;" onclick="addWorker()">+ إضافة عامل</button>
+      <div id="workersListManage"></div>
+    </div>
+  </div>
+
+  <!-- VIEW REPORTS MODAL -->
+  <div id="reportsModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="repModalTitle">إنجازات اليوم</h3>
+        <button class="close-x" onclick="closeModal('reportsModal')">&times;</button>
+      </div>
+      <div id="repModalBody"></div>
+    </div>
+  </div>
+
+<script>
+  // ==========================================
+  // 1. إعدادات الربط مع Supabase
+  // ==========================================
+  const SUPABASE_URL = 'https://iwgpihvupuyqbczdvwaf.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ih-zBXNo_9MFjT2CmBqV0g_otRhPx30';
+  const ADMIN_PIN = '9999';
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // تسجيل Service Worker للعمل بدون إنترنت
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // المتغيرات العامة
+  let currentUser = null;
+  let adminWorkers = [];
+  let adminLogs = {};
+  let adminFilter = 'all';
+  let currentLang = 'ar';
+  let selectedCompressedBlob = null;
+  let selectedCompressedBase64 = null;
+
+  const I18N = {
+    ar: { dir: 'rtl', checkin: 'تسجيل حضور اليوم', checked: 'تم تسجيل حضورك اليوم', locked: 'يرجى تسجيل الحضور أولاً لفتح رفع إنجاز اليوم', repTitle: 'رفع إنجاز العمل', upload: 'اضغط هنا لالتقاط أو اختيار صورة', note: 'ملاحظة مختصرة (اختياري)...', send: 'إرسال الإنجاز', logout: 'خروج', sent: 'تم إرسال الإنجاز بنجاح!', savedOffline: 'تم الحفظ محلياً وسيتم الإرسال تلقائياً عند توفر الإنترنت.' },
+    en: { dir: 'ltr', checkin: 'Check-In Now', checked: 'Checked in today', locked: 'Please check in first to upload work report', repTitle: 'Upload Work Report', upload: 'Tap to take or choose a photo', note: 'Short note (optional)...', send: 'Submit Report', logout: 'Logout', sent: 'Report submitted successfully!', savedOffline: 'Saved offline. Will sync automatically when online.' },
+    ur: { dir: 'rtl', checkin: 'حاضری لگائیں', checked: 'آج کی حاضری لگ گئی', locked: 'رپورٹ بھیجنے کے لیے پہلے حاضری لگائیں', repTitle: 'کام کی رپورٹ بھیجیں', upload: 'تصویر لینے کے لیے یہاں دبائیں', note: 'مختصر نوٹ (اختیاری)...', send: 'رپورٹ بھیجیں', logout: 'باہر نکلیں', sent: 'رپورٹ کامیابی سے بھیج دی گئی!', savedOffline: 'آف لائن محفوظ ہو گیا، انٹرنیٹ آتے ہی بھیج دیا جائے گا۔' },
+    bn: { dir: 'ltr', checkin: 'হাজিরা দিন', checked: 'আজকের হাজিরা সম্পন্ন', locked: 'রিপোর্ট পাঠাতে প্রথমে হাজিরা দিন', repTitle: 'কাজের রিপোর্ট পাঠান', upload: 'ছবি তুলতে এখানে চাপুন', note: 'সংক্ষিপ্ত নোট (ঐচ্ছিক)...', send: 'রিপোর্ট পাঠান', logout: 'লগআউট', sent: 'রিপোর্ট সফলভাবে পাঠানো হয়েছে!', savedOffline: 'অফলাইনে সংরক্ষিত হয়েছে, ইন্টারনেট এলে স্বয়ংক্রিয়ভাবে পাঠানো হবে।' }
+  };
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function formatTime(iso) {
+    if (!iso) return '-';
+    return new Date(iso).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // ==========================================
+  // 2. نظام المزامنة التلقائية بدون إنترنت
+  // ==========================================
+  function getQueue() { return JSON.parse(localStorage.getItem('midani_queue') || '[]'); }
+  function saveQueue(q) { localStorage.setItem('midani_queue', JSON.stringify(q)); updateSyncBanner(); }
+
+  function updateSyncBanner() {
+    const q = getQueue();
+    const banner = document.getElementById('syncBanner');
+    if (!navigator.onLine) {
+      banner.textContent = q.length ? `وضع عدم الاتصال • لديك ${q.length} عملية محفوظة بانتظار الإنترنت` : 'أنت الآن في وضع عدم الاتصال (البيانات ستُحفظ تلقائياً)';
+      banner.classList.remove('hidden');
+    } else if (q.length > 0) {
+      banner.textContent = `جاري مزامنة ${q.length} عملية محفوظة...`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  async function processQueue() {
+    if (!navigator.onLine) { updateSyncBanner(); return; }
+    let q = getQueue();
+    if (!q.length) { updateSyncBanner(); return; }
+    updateSyncBanner();
+
+    const remaining = [];
+    for (const item of q) {
+      try {
+        if (item.type === 'checkin') {
+          await db.from('attendance_logs').upsert({
+            worker_id: item.worker_id,
+            work_date: item.work_date,
+            check_in_time: item.check_in_time,
+            lat: item.lat,
+            lng: item.lng
+          }, { onConflict: 'worker_id,work_date' });
+        } else if (item.type === 'report') {
+          let photoUrl = '';
+          if (item.photoBase64) {
+            const res = await fetch(item.photoBase64);
+            const blob = await res.blob();
+            const path = `${item.worker_id}/${Date.now()}.jpg`;
+            const { error: upErr } = await db.storage.from('work-photos').upload(path, blob, { contentType: 'image/jpeg' });
+            if (!upErr) {
+              const { data } = db.storage.from('work-photos').getPublicUrl(path);
+              photoUrl = data.publicUrl;
+            }
+          }
+          const { data: log } = await db.from('attendance_logs').select('id, reports').eq('worker_id', item.worker_id).eq('work_date', item.work_date).single();
+          if (log) {
+            const updated = [...(log.reports || []), { time: item.time, note: item.note, photoUrl }];
+            await db.from('attendance_logs').update({ reports: updated }).eq('id', log.id);
+          }
+        }
+      } catch (e) {
+        remaining.push(item);
+      }
+    }
+    saveQueue(remaining);
+  }
+
+  window.addEventListener('online', () => { processQueue(); });
+  window.addEventListener('offline', () => { updateSyncBanner(); });
+
+  // ==========================================
+  // 3. الدخول والخروج
+  // ==========================================
+  async function handleLogin() {
+    const pin = document.getElementById('pinInput').value.trim();
+    const errEl = document.getElementById('loginError');
+    errEl.classList.add('hidden');
+    if (!pin) return;
+
+    if (pin === ADMIN_PIN) {
+      currentUser = { role: 'admin' };
+      localStorage.setItem('midani_session', JSON.stringify(currentUser));
+      showAdmin();
+      return;
+    }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'جاري التحقق...';
+    const { data, error } = await db.from('workers').select('*').eq('pin', pin).maybeSingle();
+    btn.disabled = false; btn.textContent = 'دخول';
+
+    if (error || !data) {
+      errEl.textContent = 'الرمز غير صحيح، تأكد من المشرف.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    currentUser = { role: 'worker', worker: data };
+    localStorage.setItem('midani_session', JSON.stringify(currentUser));
+    showWorker();
+  }
+
+  function logout() {
+    localStorage.removeItem('midani_session');
+    currentUser = null;
+    document.getElementById('adminView').classList.add('hidden');
+    document.getElementById('workerView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('pinInput').value = '';
+    document.documentElement.dir = 'rtl';
+  }
+
+  // ==========================================
+  // 4. واجهة المشرف (الوالد)
+  // ==========================================
+  async function showAdmin() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('workerView').classList.add('hidden');
+    document.getElementById('adminView').classList.remove('hidden');
+    document.documentElement.dir = 'rtl';
+    await loadAdminData();
+  }
+
+  async function loadAdminData() {
+    const { data: workers } = await db.from('workers').select('*').order('created_at', { ascending: true });
+    const { data: logs } = await db.from('attendance_logs').select('*').eq('work_date', todayStr());
+    adminWorkers = workers || [];
+    adminLogs = {};
+    (logs || []).forEach(l => adminLogs[l.worker_id] = l);
+
+    const cities = [...new Set(adminWorkers.map(w => w.city))];
+    const sel = document.getElementById('cityFilter');
+    sel.innerHTML = '<option value="">جميع المدن</option>' + cities.map(c => `<option value="${c}">${c}</option>`).join('');
+
+    renderAdminCards();
+  }
+
+  function setAdminFilter(f) {
+    adminFilter = f;
+    ['all','present','absent'].forEach(k => document.getElementById('tab-'+k).classList.toggle('active', k === f));
+    renderAdminCards();
+  }
+
+  function renderAdminCards() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const city = document.getElementById('cityFilter').value;
+
+    const presentCount = adminWorkers.filter(w => adminLogs[w.id]).length;
+    document.getElementById('cnt-all').textContent = adminWorkers.length;
+    document.getElementById('cnt-present').textContent = presentCount;
+    document.getElementById('cnt-absent').textContent = adminWorkers.length - presentCount;
+
+    const filtered = adminWorkers.filter(w => {
+      const isP = !!adminLogs[w.id];
+      if (adminFilter === 'present' && !isP) return false;
+      if (adminFilter === 'absent' && isP) return false;
+      if (city && w.city !== city) return false;
+      if (q && !w.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const grid = document.getElementById('adminGrid');
+    if (!filtered.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;">لا توجد نتائج مطابقة</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(w => {
+      const log = adminLogs[w.id];
+      const isP = !!log;
+      const reps = log?.reports || [];
+      const waMsg = isP
+        ? `السلام عليكم يا ${w.name}، يعطيك العافية على حضورك اليوم، كيف سير العمل؟`
+        : `السلام عليكم يا ${w.name}، لم يتم تسجيل حضورك اليوم في منصة ميداني، يرجى الإفادة.`;
+      const waLink = `https://wa.me/${(w.phone || '').replace(/\D/g,'')}?text=${encodeURIComponent(waMsg)}`;
+      const gpsLink = (log?.lat && log?.lng) ? `<a href="https://maps.google.com/?q=${log.lat},${log.lng}" target="_blank">عرض على الخريطة</a>` : 'غير متوفر';
+
+      return `
+        <div class="w-card">
+          <div class="w-head">
+            <div><div class="w-name">${w.name}</div><div class="w-city">${w.city}</div></div>
+            <span class="badge ${isP ? 'badge-green' : 'badge-red'}">${isP ? 'حاضر' : 'غائب'}</span>
+          </div>
+          <div class="w-info">
+            <div class="w-info-row"><span>وقت الحضور:</span><strong>${isP ? formatTime(log.check_in_time) : '-'}</strong></div>
+            <div class="w-info-row"><span>الموقع (GPS):</span><span>${isP ? gpsLink : '-'}</span></div>
+            <div class="w-info-row">
+              <span>الإنجاز اليومي:</span>
+              ${isP ? (reps.length ? `<span class="badge badge-green">تم رفع ${reps.length} إنجاز</span>` : `<span class="badge badge-amber">بانتظار رفع الإنجاز</span>`) : '<span>-</span>'}
+            </div>
+          </div>
+          <div class="w-foot">
+            <a class="btn-sm btn-wa" href="${waLink}" target="_blank">واتساب</a>
+            ${reps.length ? `<button class="btn-sm btn-rep" onclick="openReportsModal('${w.id}')">عرض الإنجاز</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function copyDailySummary() {
+    const present = adminWorkers.filter(w => adminLogs[w.id]);
+    const absent = adminWorkers.filter(w => !adminLogs[w.id]);
+    const text = `تقرير منصة ميداني (${todayStr()})\nالحاضرون: ${present.length}\nالغائبون: ${absent.length}\n` +
+      (absent.length ? `\nقائمة الغائبين:\n` + absent.map(w => `- ${w.name} (${w.city})`).join('\n') : '\nجميع العمال حاضرون اليوم.');
+    navigator.clipboard.writeText(text).then(() => alert('تم نسخ ملخص اليوم بنجاح!'));
+  }
+
+  function openManageModal() {
+    document.getElementById('manageModal').classList.remove('hidden');
+    renderManageList();
+  }
+
+  function renderManageList() {
+    document.getElementById('workersListManage').innerHTML = adminWorkers.map(w => `
+      <div class="worker-list-item">
+        <div><strong>${w.name}</strong> (${w.city}) • الرمز: <code>${w.pin}</code></div>
+        <button class="del-btn" onclick="deleteWorker('${w.id}')">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  async function addWorker() {
+    const name = document.getElementById('newWName').value.trim();
+    const city = document.getElementById('newWCity').value.trim();
+    const phone = document.getElementById('newWPhone').value.trim();
+    const pin = document.getElementById('newWPin').value.trim();
+    if (!name || !city || !pin) return alert('يرجى إدخال الاسم والمدينة والرمز');
+    const { error } = await db.from('workers').insert({ name, city, phone, pin });
+    if (error) return alert('خطأ: ربما الرمز مستخدم لعامل آخر');
+    ['newWName','newWCity','newWPhone','newWPin'].forEach(id => document.getElementById(id).value = '');
+    await loadAdminData();
+    renderManageList();
+  }
+
+  async function deleteWorker(id) {
+    if (!confirm('هل أنت متأكد من حذف هذا العامل؟')) return;
+    await db.from('workers').delete().eq('id', id);
+    await loadAdminData();
+    renderManageList();
+  }
+
+  function openReportsModal(workerId) {
+    const w = adminWorkers.find(x => x.id === workerId);
+    const reps = adminLogs[workerId]?.reports || [];
+    document.getElementById('repModalTitle').textContent = `إنجازات ${w.name}`;
+    document.getElementById('repModalBody').innerHTML = reps.map(r => `
+      <div class="report-item">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">الوقت: ${formatTime(r.time)}</div>
+        ${r.note ? `<div style="font-size:14px;">${r.note}</div>` : ''}
+        ${r.photoUrl ? `<img src="${r.photoUrl}" />` : ''}
+      </div>
+    `).join('');
+    document.getElementById('reportsModal').classList.remove('hidden');
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  // ==========================================
+  // 5. واجهة العامل (تعدد اللغات + GPS + ضغط الصور)
+  // ==========================================
+  async function showWorker() {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('adminView').classList.add('hidden');
+    document.getElementById('workerView').classList.remove('hidden');
+    document.getElementById('workerHeaderName').textContent = currentUser.worker.name;
+    setLang(currentLang);
+    await refreshWorkerTodayState();
+  }
+
+  function setLang(lang) {
+    currentLang = lang;
+    const t = I18N[lang];
+    document.documentElement.dir = t.dir;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(lang==='ar'?'العربية':lang==='en'?'English':lang==='ur'?'اردو':'বাংলা')));
+    document.getElementById('checkinBtn').textContent = t.checkin;
+    document.getElementById('checkedText').textContent = t.checked;
+    document.getElementById('reportLocked').textContent = t.locked;
+    document.getElementById('repTitle').textContent = t.repTitle;
+    document.getElementById('uploadLabel').textContent = t.upload;
+    document.getElementById('noteInput').placeholder = t.note;
+    document.getElementById('sendReportBtn').textContent = t.send;
+    document.getElementById('wLogoutBtn').textContent = t.logout;
+  }
+
+  async function refreshWorkerTodayState() {
+    const localKey = `midani_checked_${currentUser.worker.id}_${todayStr()}`;
+    let checkInTime = localStorage.getItem(localKey);
+
+    if (navigator.onLine) {
+      const { data } = await db.from('attendance_logs').select('check_in_time').eq('worker_id', currentUser.worker.id).eq('work_date', todayStr()).maybeSingle();
+      if (data) {
+        checkInTime = data.check_in_time;
+        localStorage.setItem(localKey, checkInTime);
+      }
+    }
+
+    const isChecked = !!checkInTime;
+    document.getElementById('checkinCard').classList.toggle('hidden', isChecked);
+    document.getElementById('checkedBar').classList.toggle('hidden', !isChecked);
+    document.getElementById('reportLocked').classList.toggle('hidden', isChecked);
+    document.getElementById('reportForm').classList.toggle('hidden', !isChecked);
+    if (isChecked) document.getElementById('checkedTime').textContent = formatTime(checkInTime);
+  }
+
+  function getGPS() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) return resolve({ lat: null, lng: null });
+      navigator.geolocation.getCurrentPosition(
+        pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve({ lat: null, lng: null }),
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    });
+  }
+
+  async function doCheckIn() {
+    const btn = document.getElementById('checkinBtn');
+    btn.disabled = true;
+    const gps = await getGPS();
+    const nowIso = new Date().toISOString();
+    const payload = {
+      type: 'checkin',
+      worker_id: currentUser.worker.id,
+      work_date: todayStr(),
+      check_in_time: nowIso,
+      lat: gps.lat,
+      lng: gps.lng
+    };
+
+    localStorage.setItem(`midani_checked_${currentUser.worker.id}_${todayStr()}`, nowIso);
+
+    if (navigator.onLine) {
+      const { error } = await db.from('attendance_logs').upsert({
+        worker_id: payload.worker_id, work_date: payload.work_date,
+        check_in_time: payload.check_in_time, lat: payload.lat, lng: payload.lng
+      }, { onConflict: 'worker_id,work_date' });
+      if (error) { const q = getQueue(); q.push(payload); saveQueue(q); }
+    } else {
+      const q = getQueue(); q.push(payload); saveQueue(q);
+      alert(I18N[currentLang].savedOffline);
+    }
+
+    btn.disabled = false;
+    await refreshWorkerTodayState();
+  }
+
+  function handlePhotoSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 1000;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        selectedCompressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+        canvas.toBlob(b => { selectedCompressedBlob = b; }, 'image/jpeg', 0.65);
+        const prev = document.getElementById('photoPreview');
+        prev.src = selectedCompressedBase64;
+        prev.classList.remove('hidden');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function sendReport() {
+    const note = document.getElementById('noteInput').value.trim();
+    if (!selectedCompressedBase64 && !note) return;
+
+    const btn = document.getElementById('sendReportBtn');
+    btn.disabled = true;
+    const nowIso = new Date().toISOString();
+
+    if (navigator.onLine) {
+      let photoUrl = '';
+      if (selectedCompressedBlob) {
+        const path = `${currentUser.worker.id}/${Date.now()}.jpg`;
+        const { error: upErr } = await db.storage.from('work-photos').upload(path, selectedCompressedBlob, { contentType: 'image/jpeg' });
+        if (!upErr) {
+          const { data } = db.storage.from('work-photos').getPublicUrl(path);
+          photoUrl = data.publicUrl;
+        }
+      }
+      const { data: log } = await db.from('attendance_logs').select('id, reports').eq('worker_id', currentUser.worker.id).eq('work_date', todayStr()).single();
+      if (log) {
+        const updated = [...(log.reports || []), { time: nowIso, note, photoUrl }];
+        await db.from('attendance_logs').update({ reports: updated }).eq('id', log.id);
+      }
+      alert(I18N[currentLang].sent);
+    } else {
+      const q = getQueue();
+      q.push({ type: 'report', worker_id: currentUser.worker.id, work_date: todayStr(), time: nowIso, note, photoBase64: selectedCompressedBase64 });
+      saveQueue(q);
+      alert(I18N[currentLang].savedOffline);
+    }
+
+    selectedCompressedBlob = null;
+    selectedCompressedBase64 = null;
+    document.getElementById('photoPreview').classList.add('hidden');
+    document.getElementById('noteInput').value = '';
+    document.getElementById('photoInput').value = '';
+    btn.disabled = false;
+  }
+
+  // التشغيل الأولي
+  (function init() {
+    updateSyncBanner();
+    processQueue();
+    const saved = localStorage.getItem('midani_session');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      if (currentUser.role === 'admin') showAdmin();
+      else showWorker();
+    }
+  })();
+</script>
+</body>
+</html>
