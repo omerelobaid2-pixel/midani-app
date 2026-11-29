@@ -1,9 +1,8 @@
-const CACHE_NAME = 'midani-v1';
+const CACHE_NAME = 'midani-v2';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (e) => {
@@ -21,9 +20,14 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  if (e.request.url.includes('supabase.co')) return;
+  if (e.request.method !== 'GET' || e.request.url.includes('supabase.co')) return;
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    fetch(e.request)
+      .then((res) => {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+        return res;
+      })
+      .catch(() => caches.match(e.request))
   );
 });
